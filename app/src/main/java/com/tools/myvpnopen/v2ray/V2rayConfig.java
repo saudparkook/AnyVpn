@@ -1,5 +1,7 @@
 package com.tools.myvpnopen.v2ray;
 
+import com.tools.myvpnopen.wireguard.WgConfig;
+
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -20,7 +22,7 @@ public final class V2rayConfig {
     public static final class Entry {
         public final String name;
         public final String address;
-        /** A share link, or a whole Xray configuration in JSON. */
+        /** A share link, a whole Xray configuration in JSON, or a WireGuard configuration. */
         public final String config;
 
         Entry(String name, String address, String config) {
@@ -45,6 +47,10 @@ public final class V2rayConfig {
         text = text.trim();
         if (text.startsWith("\uFEFF")) text = text.substring(1);
         if (text.isEmpty()) return found;
+        if (WgConfig.isConfig(text)) {
+            wireGuard(text, "", found);
+            return found;
+        }
         if (text.startsWith("{") || text.startsWith("[")) {
             json(text, found);
             return found;
@@ -58,8 +64,13 @@ public final class V2rayConfig {
         }
         for (String line : text.split("\\s*[\\r\\n]+\\s*")) {
             line = line.trim();
-            if (V2rayLink.typeOf(line) == null) continue;
+            boolean wireGuard = WgConfig.isLink(line);
+            if (!wireGuard && V2rayLink.typeOf(line) == null) continue;
             if (found.servers.size() >= MAX_SERVERS) break;
+            if (wireGuard) {
+                wireGuard(line, WgConfig.linkName(line), found);
+                continue;
+            }
             try {
                 V2rayLink l = V2rayLink.parse(line);
                 found.servers.add(new Entry(l.name, l.address(), line));
@@ -154,6 +165,17 @@ public final class V2rayConfig {
                     break;
                 }
             }
+        }
+    }
+
+    /** Lists and QR codes may hold WireGuard servers next to the others. */
+    private static void wireGuard(String text, String name, Found found) {
+        try {
+            String config = WgConfig.isConfig(text) ? text : WgConfig.fromLink(text);
+            String address = WgConfig.parse(config).address();
+            found.servers.add(new Entry(name.isEmpty() ? address : name, address, config));
+        } catch (WgConfig.BadConfigException e) {
+            found.problems.add(e.getMessage());
         }
     }
 }

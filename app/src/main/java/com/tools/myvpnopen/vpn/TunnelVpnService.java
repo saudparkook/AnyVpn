@@ -26,6 +26,8 @@ import com.tools.myvpnopen.sstp.SstpEngine;
 import com.tools.myvpnopen.ui.MainActivity;
 import com.tools.myvpnopen.v2ray.HttpPaths;
 import com.tools.myvpnopen.v2ray.V2rayEngine;
+import com.tools.myvpnopen.wireguard.WgConfig;
+import com.tools.myvpnopen.wireguard.WireGuardEngine;
 
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -152,6 +154,13 @@ public final class TunnelVpnService extends VpnService {
             case V2RAY:
                 return new V2rayEngine(this, server.config, server.pin,
                         new HttpPaths(ServerStore.get(this).list()).of(server));
+            case WIREGUARD:
+                try {
+                    return new WireGuardEngine(this, WgConfig.parse(server.config), server.name,
+                            getString(R.string.error_wireguard));
+                } catch (WgConfig.BadConfigException e) {
+                    throw new IllegalStateException(getString(R.string.link_problem, e.getMessage()));
+                }
             default:
                 throw new IllegalStateException(server.protocol.title);
         }

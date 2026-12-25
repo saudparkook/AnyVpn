@@ -24,12 +24,14 @@ import com.tools.myvpnopen.data.ServerStore;
 import com.tools.myvpnopen.v2ray.HttpPaths;
 import com.tools.myvpnopen.v2ray.V2rayExport;
 import com.tools.myvpnopen.vpn.VpnProtocol;
+import com.tools.myvpnopen.wireguard.WgConfig;
 
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 /** Gives servers to other apps. */
@@ -55,6 +57,13 @@ final class Exporter {
             shareFile(s);
             return;
         }
+        if (s.protocol == VpnProtocol.WIREGUARD) {
+            // Every WireGuard app reads the file and a QR code of its text.
+            choose(activity.getString(R.string.export_title, s.name),
+                    Arrays.asList(R.string.export_share_file, R.string.export_qr, R.string.export_copy_text),
+                    Arrays.asList(() -> shareFile(s), () -> showQr(s.name, s.config), () -> copy(s.config)));
+            return;
+        }
         String link = V2rayExport.link(s.config, s.name, paths.of(s));
         String json = V2rayExport.json(s.config, s.name, paths.of(s));
         List<Integer> titles = new ArrayList<>();
@@ -74,12 +83,13 @@ final class Exporter {
         choose(activity.getString(R.string.export_title, s.name), titles, actions);
     }
 
-    /** Several V2Ray servers as links, one per line: other apps read them all at once. */
+    /** Several servers as links, one per line: other V2Ray apps read them all at once. */
     void show(List<Server> servers) {
         StringBuilder links = new StringBuilder();
         int count = 0;
         for (Server s : servers) {
-            String link = s.protocol == VpnProtocol.V2RAY ? V2rayExport.link(s.config, s.name, paths.of(s)) : null;
+            String link = s.protocol == VpnProtocol.V2RAY ? V2rayExport.link(s.config, s.name, paths.of(s))
+                    : s.protocol == VpnProtocol.WIREGUARD ? WgConfig.toLink(s.config, s.name) : null;
             if (link == null) continue;
             links.append(link).append('\n');
             count++;
@@ -157,7 +167,7 @@ final class Exporter {
         File[] old = folder.listFiles();
         if (old != null) for (File f : old) f.delete();
         String name = s.name.replaceAll("[\\\\/:*?\"<>|\\p{Cntrl}]", "_").trim();
-        File file = new File(folder, (name.isEmpty() ? "server" : name) + ".ovpn");
+        File file = new File(folder, (name.isEmpty() ? "server" : name) + (s.protocol == VpnProtocol.OPENVPN ? ".ovpn" : ".conf"));
         folder.mkdirs();
         try (FileOutputStream out = new FileOutputStream(file)) {
             out.write(s.config.getBytes(StandardCharsets.UTF_8));
@@ -166,7 +176,7 @@ final class Exporter {
             return;
         }
         Uri uri = FileProvider.getUriForFile(activity, activity.getPackageName() + ".export", file);
-        Intent intent = new Intent(Intent.ACTION_SEND).setType("application/x-openvpn-profile")
+        Intent intent = new Intent(Intent.ACTION_SEND).setType(s.protocol == VpnProtocol.OPENVPN ? "application/x-openvpn-profile" : "application/octet-stream")
                 .putExtra(Intent.EXTRA_STREAM, uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
         intent.setClipData(ClipData.newRawUri(null, uri));
         send(intent);

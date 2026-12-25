@@ -52,8 +52,9 @@
     <string name="error_no_apps">هیچ برنامه‌ای برای عبور از VPN انتخاب نشده است</string>
     <string name="error_permission">بدون اجازه‌ی VPN نمی‌توان وصل شد</string>
     <string name="error_credentials">نام کاربری و رمز را وارد کنید</string>
+    <string name="error_wireguard">سرور WireGuard جواب نداد. وایرگارد دلیلش را نمی‌گوید؛ این‌ها را بررسی کنید:\n\n• آدرس و پورت سرور\n• کلیدها (شاید کانفیگ باطل یا منقضی شده باشد)\n• باز بودن UDP در اینترنت شما</string>
     <string name="error_read">فایل خوانده نشد</string>
-    <string name="error_too_large">این فایل برای پروفایل OpenVPN بیش از حد بزرگ است</string>
+    <string name="error_too_large">این فایل برای کانفیگ VPN بیش از حد بزرگ است</string>
     <string name="error_profile">این پروفایل قابل استفاده نیست:\n\n%1$s</string>
     <string name="error_auth">نام کاربری یا رمز اشتباه است</string>
 
@@ -78,21 +79,37 @@
     <string name="server_summary">%1$s · %2$s</string>
 
     <string name="add">افزودن سرور</string>
-    <string name="add_title">افزودن سرور</string>
-    <string name="add_v2ray">لینک V2Ray</string>
-    <string name="add_v2ray_hint">تایپ یا چسباندن لینک، چند لینک یا لینک اشتراک</string>
+    <string name="add_title">نوع سرور را انتخاب کنید</string>
+    <string name="add_wireguard_hint">فایل conf، کلیپ‌بورد یا QR</string>
+    <string name="add_paste">چسباندن از کلیپ‌بورد</string>
+    <string name="add_subscription">لینک اشتراک</string>
+    <string name="add_subscription_message">لینک https اشتراک را وارد کنید. همه‌ی کانفیگ‌های آن اضافه می‌شوند.</string>
+    <string name="add_type">نوشتن دستی</string>
+    <string name="add_conf">انتخاب فایل conf</string>
+    <string name="add_ovpn">انتخاب فایل ovpn</string>
+    <string name="add_ovpn_link">لینک فایل ovpn</string>
+    <string name="add_ovpn_link_message">لینک https که مستقیم به فایل ovpn می‌رسد، یا لینک openvpn://import-profile را وارد کنید.</string>
+    <string name="add_sstp_type">وارد کردن مشخصات سرور</string>
+    <string name="add_to">افزودن %1$s</string>
+    <string name="wireguard_hint">متن کامل فایل conf را وارد کنید (از خط [Interface] تا آخر)، یا یک لینک wireguard.</string>
+    <string name="clipboard_empty">کلیپ‌بورد خالی است. اول لینک یا کانفیگ را کپی کنید.</string>
+    <string name="ovpn_link_invalid">این متن لینک https یا پروفایل OpenVPN نیست</string>
+    <string name="ovpn_link_failed">فایل از این لینک گرفته نشد:\n\n%1$s</string>
+    <string name="ovpn_link_page">این لینک به یک صفحه‌ی وب می‌رسد، نه به خود فایل ovpn. لینک دانلود مستقیم فایل را وارد کنید.</string>
+    <string name="opened">باز</string>
+    <string name="closed">بسته</string>
+    <string name="add_v2ray_hint">لینک، اشتراک، کلیپ‌بورد یا QR</string>
     <string name="add_qr">اسکن QR</string>
-    <string name="add_qr_hint">با دوربین گوشی</string>
     <string name="link">لینک یا کانفیگ</string>
-    <string name="link_hint">لینک vless، vmess، trojan، ss، hysteria2 یا socks، چند لینک زیر هم، کانفیگ JSON، یا لینک اشتراک https که چند کانفیگ دارد.</string>
+    <string name="link_hint">لینک vless، vmess، trojan، ss، hysteria2 یا socks، چند لینک زیر هم، کانفیگ JSON، یا لینک اشتراک https.</string>
     <string name="paste">چسباندن</string>
     <string name="scan_prompt">QR را داخل کادر بگیرید</string>
-    <string name="link_invalid">لینک یا کانفیگ V2Ray قابل استفاده‌ای در این متن نیست</string>
+    <string name="link_invalid">لینک یا کانفیگ قابل استفاده‌ای در این متن نیست</string>
     <string name="link_problem">این کانفیگ قابل استفاده نیست:\n\n%1$s</string>
     <string name="servers_added">%1$d سرور آماده است</string>
     <string name="servers_skipped">%1$d مورد پشتیبانی نمی‌شد و کنار گذاشته شد</string>
     <string name="subscription_update">به‌روزرسانی اشتراک‌ها</string>
-    <string name="subscription_https">لینک اشتراک باید با https شروع شود. با http هر کسی در مسیر می‌تواند کانفیگ‌های شما را ببیند.</string>
+    <string name="subscription_https">لینک باید با https شروع شود. با http هر کسی در مسیر می‌تواند کانفیگ‌های شما را ببیند.</string>
     <string name="subscription_failed">اشتراک گرفته نشد:\n\n%1$s</string>
     <string name="subscription_empty">این لینک هیچ کانفیگ قابل استفاده‌ای ندارد</string>
     <string name="delete_subscription">حذف کل اشتراک</string>
@@ -100,10 +117,8 @@
     <string name="delay_ms">%1$d ms</string>
     <string name="delay_failed">ناموفق</string>
 
-    <string name="add_openvpn">فایل OpenVPN</string>
-    <string name="add_openvpn_hint">فایل ovpn را از حافظه‌ی گوشی انتخاب کنید</string>
-    <string name="add_sstp">سرور SSTP</string>
-    <string name="add_sstp_hint">آدرس، نام کاربری و رمز را وارد کنید</string>
+    <string name="add_openvpn_hint">فایل، لینک، کلیپ‌بورد یا QR</string>
+    <string name="add_sstp_hint">با آدرس، نام کاربری و رمز</string>
     <string name="servers_empty">هنوز سروری اضافه نکرده‌اید</string>
     <string name="servers_empty_hint">با دکمه‌ی «افزودن سرور» اولین سرورتان را بسازید</string>
     <string name="server_new">سرور تازه</string>
@@ -124,12 +139,14 @@
     <string name="export_copy_link">کپی لینک</string>
     <string name="export_qr">نمایش QR</string>
     <string name="export_share_link">فرستادن لینک</string>
+    <string name="export_share_file">فرستادن فایل</string>
+    <string name="export_copy_text">کپی متن کانفیگ</string>
     <string name="export_copy_json">کپی کانفیگ JSON</string>
-    <string name="export_many">خروجی %1$d سرور V2Ray</string>
+    <string name="export_many">خروجی لینک %1$d سرور</string>
     <string name="export_skipped">%1$d مورد لینک ندارد و کنار گذاشته می‌شود</string>
     <string name="export_copy_links">کپی همه‌ی لینک‌ها</string>
     <string name="export_share_links">فرستادن همه‌ی لینک‌ها</string>
-    <string name="export_none">از این انتخاب نمی‌شود لینک V2Ray ساخت</string>
+    <string name="export_none">از این انتخاب نمی‌شود لینک ساخت</string>
     <string name="export_copied">کپی شد. کلید سرور داخلش است؛ فقط به افراد مطمئن بدهید.</string>
     <string name="export_qr_large">این کانفیگ برای QR بزرگ است؛ لینکش را کپی کنید</string>
     <string name="server_delete">سرور «%1$s» حذف شود؟</string>
@@ -172,5 +189,5 @@
     <string name="link_hermit">وب‌سایت هرمیت وب</string>
     <string name="link_hermit_url" translatable="false">https://hermitweb.ir</string>
     <string name="licenses">مجوزهای متن‌باز</string>
-    <string name="licenses_text" translatable="false">OpenVPN 3 Core — MPL-2.0\nOpenSSL — Apache-2.0\nAsio — Boost Software License 1.0\nXray-core — MPL-2.0\nAndroidLibXrayLite — LGPL-3.0\nZXing, ZXing Android Embedded — Apache-2.0\nLZ4, xxHash — BSD 2-Clause\nJsonCpp — MIT\nAndroidX, Material Components — Apache-2.0</string>
+    <string name="licenses_text" translatable="false">OpenVPN 3 Core — MPL-2.0\nOpenSSL — Apache-2.0\nAsio — Boost Software License 1.0\nXray-core — MPL-2.0\nAndroidLibXrayLite — LGPL-3.0\nwireguard-go — MIT\nwireguard-android — Apache-2.0\nZXing, ZXing Android Embedded — Apache-2.0\nLZ4, xxHash — BSD 2-Clause\nJsonCpp — MIT\nAndroidX, Material Components — Apache-2.0</string>
 </resources>

@@ -25,8 +25,8 @@ android {
         applicationId = "com.tools.myvpnopen"
         minSdk = 24
         targetSdk = 36
-        versionCode = 5
-        versionName = "2.3"
+        versionCode = 6
+        versionName = "2.4"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
@@ -40,6 +40,10 @@ android {
                 arguments += "-DCMAKE_BUILD_TYPE=RelWithDebInfo"
             }
         }
+    }
+
+    buildFeatures {
+        aidl = true
     }
 
     externalNativeBuild {

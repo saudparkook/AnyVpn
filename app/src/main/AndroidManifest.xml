@@ -66,6 +66,7 @@
                 <data android:scheme="ss" />
                 <data android:scheme="hysteria2" />
                 <data android:scheme="hy2" />
+                <data android:scheme="wireguard" />
             </intent-filter>
         </activity>
         <activity
@@ -74,6 +75,11 @@
         <activity
             android:name=".ui.AboutActivity"
             android:exported="false" />
+
+        <service
+            android:name=".wireguard.WgCoreService"
+            android:exported="false"
+            android:process=":wireguard" />
 
         <provider
             android:name="androidx.core.content.FileProvider"

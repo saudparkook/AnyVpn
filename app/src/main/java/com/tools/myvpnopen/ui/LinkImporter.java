@@ -11,11 +11,13 @@ import androidx.lifecycle.MutableLiveData;
 import com.journeyapps.barcodescanner.ScanContract;
 import com.journeyapps.barcodescanner.ScanOptions;
 import com.tools.myvpnopen.R;
+import com.tools.myvpnopen.data.Download;
 import com.tools.myvpnopen.data.Server;
 import com.tools.myvpnopen.data.ServerStore;
 import com.tools.myvpnopen.v2ray.Subscription;
 import com.tools.myvpnopen.v2ray.V2rayConfig;
 import com.tools.myvpnopen.vpn.VpnProtocol;
+import com.tools.myvpnopen.wireguard.WgConfig;
 
 import java.io.IOException;
 import java.util.ArrayList;
@@ -52,12 +54,20 @@ final class LinkImporter {
         return busy;
     }
 
+    void setBusy(boolean on) {
+        busy.setValue(on);
+    }
+
     void scan() {
-        scanner.launch(new ScanOptions()
+        scanner.launch(scanOptions(activity));
+    }
+
+    static ScanOptions scanOptions(AppCompatActivity activity) {
+        return new ScanOptions()
                 .setDesiredBarcodeFormats(ScanOptions.QR_CODE)
                 .setPrompt(activity.getString(R.string.scan_prompt))
                 .setBeepEnabled(false)
-                .setOrientationLocked(false));
+                .setOrientationLocked(false);
     }
 
     private void message(String text) {
@@ -66,7 +76,7 @@ final class LinkImporter {
 
     /** Accepts links, JSON, or the address of a subscription. */
     void add(String text) {
-        if (Subscription.isAddress(text)) {
+        if (Download.isAddress(text)) {
             subscribe(text.trim());
             return;
         }
@@ -94,7 +104,7 @@ final class LinkImporter {
     private static List<Server> servers(V2rayConfig.Found found) {
         List<Server> servers = new ArrayList<>();
         for (V2rayConfig.Entry e : found.servers) {
-            Server s = new Server(VpnProtocol.V2RAY);
+            Server s = new Server(WgConfig.isConfig(e.config) ? VpnProtocol.WIREGUARD : VpnProtocol.V2RAY);
             s.name = e.name;
             s.address = e.address;
             s.config = e.config;

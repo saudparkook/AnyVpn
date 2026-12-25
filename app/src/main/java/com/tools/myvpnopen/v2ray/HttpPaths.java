@@ -35,6 +35,7 @@ public final class HttpPaths {
     /** The path to use for a link without one; empty when it needs none or none is known. */
     public synchronized String of(Server server) {
         if (!server.path.isEmpty()) return server.path;
+        if (server.protocol != VpnProtocol.V2RAY) return "";
         V2rayLink link = parse(server);
         if (link == null || !link.pathMissing) return "";
         if (known == null) collect();

@@ -12,8 +12,7 @@
         android:layout_width="match_parent"
         android:layout_height="?attr/actionBarSize"
         app:navigationContentDescription="@string/back"
-        app:navigationIcon="@drawable/ic_back"
-        app:title="@string/add_v2ray" />
+        app:navigationIcon="@drawable/ic_back" />
 
     <com.google.android.material.progressindicator.LinearProgressIndicator
         android:id="@+id/busy"
@@ -30,9 +29,9 @@
         android:padding="20dp">
 
         <TextView
+            android:id="@+id/hint"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="@string/link_hint"
             android:textAlignment="viewStart"
             android:textAppearance="?attr/textAppearanceBodyMedium"
             android:textColor="?attr/colorOnSurfaceVariant" />
@@ -69,16 +68,6 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:text="@string/paste" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/scan"
-                style="?attr/materialButtonOutlinedStyle"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="12dp"
-                android:layout_weight="1"
-                android:text="@string/add_qr"
-                app:icon="@drawable/ic_qr" />
         </LinearLayout>
     </LinearLayout>
 

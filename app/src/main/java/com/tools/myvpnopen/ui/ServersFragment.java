@@ -1,6 +1,5 @@
 package com.tools.myvpnopen.ui;
 
-import android.content.Intent;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -15,7 +14,6 @@ import androidx.appcompat.widget.PopupMenu;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.card.MaterialCardView;
 import com.google.android.material.color.MaterialColors;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
@@ -183,26 +181,7 @@ public class ServersFragment extends Fragment {
     }
 
     private void showAdd() {
-        MainActivity main = (MainActivity) requireActivity();
-        BottomSheetDialog sheet = new BottomSheetDialog(main);
-        sheet.setContentView(R.layout.sheet_add);
-        sheet.findViewById(R.id.add_openvpn).setOnClickListener(v -> {
-            sheet.dismiss();
-            main.importer().pick();
-        });
-        sheet.findViewById(R.id.add_sstp).setOnClickListener(v -> {
-            sheet.dismiss();
-            startActivity(ServerActivity.newSstp(main));
-        });
-        sheet.findViewById(R.id.add_v2ray).setOnClickListener(v -> {
-            sheet.dismiss();
-            startActivity(new Intent(main, LinkActivity.class));
-        });
-        sheet.findViewById(R.id.add_qr).setOnClickListener(v -> {
-            sheet.dismiss();
-            main.links().scan();
-        });
-        sheet.show();
+        new AddSheet((MainActivity) requireActivity()).show();
     }
 
     private final class Adapter extends RecyclerView.Adapter<Row> {

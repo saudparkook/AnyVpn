@@ -20,6 +20,7 @@ import com.tools.myvpnopen.openvpn.ProfileInfo;
 import com.tools.myvpnopen.sstp.SstpAddress;
 import com.tools.myvpnopen.v2ray.V2rayConfig;
 import com.tools.myvpnopen.vpn.VpnProtocol;
+import com.tools.myvpnopen.wireguard.WgConfig;
 
 import java.io.IOException;
 
@@ -92,8 +93,8 @@ public class ServerActivity extends AppCompatActivity {
         boolean key = false;
         boolean locked = false;
         boolean ovpn = server.protocol == VpnProtocol.OPENVPN;
-        boolean v2ray = server.protocol == VpnProtocol.V2RAY;
-        if (v2ray) login = false;
+        boolean text = server.protocol == VpnProtocol.V2RAY || server.protocol == VpnProtocol.WIREGUARD;
+        if (text) login = false;
         if (ovpn) {
             ProfileInfo info = ProfileInfo.parse(server.config, server.legacy);
             ((TextView) findViewById(R.id.file_info)).setText(getString(R.string.server_file, server.address));
@@ -103,7 +104,7 @@ public class ServerActivity extends AppCompatActivity {
             if (locked) server.user = info.lockedUser;
         }
         show(R.id.sstp_box, sstp);
-        show(R.id.link_box, v2ray);
+        show(R.id.link_box, text);
         show(R.id.file_info, ovpn);
         show(R.id.legacy, ovpn);
         show(R.id.legacy_hint, ovpn);
@@ -115,7 +116,7 @@ public class ServerActivity extends AppCompatActivity {
         // After a rotation the views restore what was typed.
         if (!fill) return;
         name.setText(server.name);
-        if (v2ray) link.setText(server.config);
+        if (text) link.setText(server.config);
         SstpAddress a = sstp ? SstpAddress.parse(server.config) : null;
         address.setText(a == null ? "" : a.host);
         port.setText(String.valueOf(a == null ? SstpAddress.DEFAULT_PORT : a.port));
@@ -147,9 +148,10 @@ public class ServerActivity extends AppCompatActivity {
             if (!config.equals(server.config)) server.pin = "";
             server.config = config;
             server.address = config;
-        } else if (server.protocol == VpnProtocol.V2RAY) {
+        } else if (server.protocol == VpnProtocol.V2RAY || server.protocol == VpnProtocol.WIREGUARD) {
             V2rayConfig.Found found = V2rayConfig.find(link.getText().toString());
-            if (found.servers.size() != 1) {
+            boolean wireGuard = server.protocol == VpnProtocol.WIREGUARD;
+            if (found.servers.size() != 1 || WgConfig.isConfig(found.servers.get(0).config) != wireGuard) {
                 Dialogs.message(this, found.problems.isEmpty() ? getString(R.string.link_invalid)
                         : getString(R.string.link_problem, found.problems.get(0)));
                 return;
