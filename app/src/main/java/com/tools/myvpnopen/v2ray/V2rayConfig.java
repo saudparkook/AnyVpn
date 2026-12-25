@@ -5,7 +5,9 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 /** Reads what the user pasted and writes the configuration of the Xray core. */
 public final class V2rayConfig {
@@ -72,15 +74,11 @@ public final class V2rayConfig {
         try {
             JSONArray all = text.startsWith("[") ? new JSONArray(text) : new JSONArray().put(new JSONObject(text));
             for (int i = 0; i < all.length() && i < MAX_SERVERS; i++) {
-                JSONObject o = all.getJSONObject(i);
-                JSONObject first = o.getJSONArray("outbounds").getJSONObject(0);
-                JSONObject s = first.optJSONObject("settings");
-                String address = s == null ? "" : s.optString("address");
-                String name = o.optString("remarks");
-                if (name.isEmpty()) name = address.isEmpty() ? "Xray JSON" : address;
-                found.servers.add(new Entry(name, address, o.toString()));
+                String config = all.getJSONObject(i).toString();
+                V2rayLink l = V2rayLink.parse(config);
+                found.servers.add(new Entry(l.name, l.address(), config));
             }
-        } catch (JSONException e) {
+        } catch (JSONException | V2rayLink.BadLinkException e) {
             found.problems.add(e.getMessage());
         }
     }
@@ -91,29 +89,26 @@ public final class V2rayConfig {
         return type == null ? "Xray" : type;
     }
 
-    static boolean isJson(String config) {
-        return config.startsWith("{");
-    }
-
     /**
      * The complete configuration: everything that enters the tunnel leaves through the server.
      *
-     * @param link parsed config, or null when config is JSON
-     * @param pin  fingerprint of the certificate the user confirmed, or empty
+     * @param pin fingerprint of the certificate the user confirmed, or empty
      */
-    static String build(String config, V2rayLink link, String pin) throws JSONException {
+    static String build(V2rayLink link, String pin) throws JSONException {
+        JSONObject proxy = new JSONObject(link.outbound.toString());
+        if (link.insecure && !pin.isEmpty()) {
+            proxy.getJSONObject("streamSettings").getJSONObject("tlsSettings").put("pinnedPeerCertSha256", pin);
+        }
         JSONObject c;
-        if (link == null) {
-            c = new JSONObject(config);
+        if (link.whole != null) {
+            c = new JSONObject(link.whole.toString());
+            c.getJSONArray("outbounds").put(0, proxy);
+            tunnelRules(c);
             // Nothing on the phone may listen for other apps, whatever the file says.
             c.remove("api");
             c.remove("metrics");
             c.remove("remarks");
         } else {
-            JSONObject proxy = new JSONObject(link.outbound.toString());
-            if (link.insecure && !pin.isEmpty()) {
-                proxy.getJSONObject("streamSettings").getJSONObject("tlsSettings").put("pinnedPeerCertSha256", pin);
-            }
             c = new JSONObject().put("outbounds", new JSONArray().put(proxy)
                     .put(new JSONObject().put("tag", "dns-out").put("protocol", "dns")));
             // DNS over HTTPS inside the tunnel also works with servers that do not carry UDP.
@@ -135,5 +130,30 @@ public final class V2rayConfig {
                 .put("sniffing", new JSONObject().put("enabled", true).put("routeOnly", true)
                         .put("destOverride", new JSONArray().put("http").put("tls").put("quic")))));
         return c.toString();
+    }
+
+    /** Rules for the local proxy ports of the file now apply to the tunnel that replaces them. */
+    private static void tunnelRules(JSONObject c) throws JSONException {
+        JSONObject routing = c.optJSONObject("routing");
+        JSONArray rules = routing == null ? null : routing.optJSONArray("rules");
+        JSONArray inbounds = c.optJSONArray("inbounds");
+        if (rules == null || inbounds == null) return;
+        Set<String> ports = new HashSet<>();
+        for (int i = 0; i < inbounds.length(); i++) {
+            JSONObject in = inbounds.getJSONObject(i);
+            // The control port is a "dokodemo-door".
+            if (!in.optString("protocol").equals("dokodemo-door")) ports.add(in.optString("tag"));
+        }
+        for (int i = 0; i < rules.length(); i++) {
+            JSONObject rule = rules.getJSONObject(i);
+            JSONArray tags = rule.optJSONArray("inboundTag");
+            if (tags == null && rule.has("inboundTag")) tags = new JSONArray().put(rule.get("inboundTag"));
+            for (int t = 0; tags != null && t < tags.length(); t++) {
+                if (ports.contains(tags.getString(t))) {
+                    rule.put("inboundTag", new JSONArray().put("tun"));
+                    break;
+                }
+            }
+        }
     }
 }

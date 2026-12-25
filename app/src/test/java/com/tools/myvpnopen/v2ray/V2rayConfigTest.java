@@ -53,7 +53,7 @@ public class V2rayConfigTest {
         assertFalse("the core refuses this setting", tls.has("allowInsecure"));
         assertTrue(l.insecure);
         assertEquals("1.2.3.4:8443", l.name);
-        String json = V2rayConfig.build("", l, "AA:BB");
+        String json = V2rayConfig.build(l, "AA:BB");
         assertTrue(json.contains("\"pinnedPeerCertSha256\":\"AA:BB\""));
         assertFalse("the link itself is untouched", l.outbound.toString().contains("AA:BB"));
     }
@@ -123,9 +123,40 @@ public class V2rayConfigTest {
         V2rayConfig.Entry e = V2rayConfig.find("[" + own + "]").servers.get(0);
         assertEquals("mine", e.name);
         assertEquals("Xray", V2rayConfig.kind(e.config));
-        JSONObject c = new JSONObject(V2rayConfig.build(e.config, null, ""));
+        JSONObject c = new JSONObject(V2rayConfig.build(V2rayLink.parse(e.config), ""));
         assertEquals("no open port on the phone", 1, c.getJSONArray("inbounds").length());
         assertEquals("tun", c.getJSONArray("inbounds").getJSONObject(0).getString("protocol"));
         assertFalse(c.has("api"));
+    }
+
+    /** What v2rayNG and most panels export. */
+    @Test
+    public void oldFormatIsUpdated() throws Exception {
+        String own = "{\"remarks\":\"PL\",\"inbounds\":[{\"tag\":\"socks\",\"protocol\":\"socks\"}],\"outbounds\":["
+                + "{\"tag\":\"proxy\",\"protocol\":\"vless\",\"mux\":{\"enabled\":false},\"settings\":{\"vnext\":[{"
+                + "\"address\":\"x.example.com\",\"port\":1211,\"users\":[{\"id\":\"" + ID + "\",\"encryption\":\"none\"}]}]},"
+                + "\"streamSettings\":{\"network\":\"tcp\",\"security\":\"tls\",\"tlsSettings\":{\"allowInsecure\":true}}},"
+                + "{\"protocol\":\"trojan\",\"proxySettings\":{\"tag\":\"proxy\"},"
+                + "\"settings\":{\"servers\":[{\"address\":\"t\",\"port\":1,\"password\":\"p\"}]}}],"
+                + "\"routing\":{\"rules\":[{\"inboundTag\":[\"socks\"],\"port\":53,\"outboundTag\":\"proxy\"}]}}";
+        V2rayConfig.Entry e = V2rayConfig.find(own).servers.get(0);
+        assertEquals("x.example.com:1211", e.address);
+        V2rayLink l = V2rayLink.parse(e.config);
+        assertEquals("x.example.com", settings(l).getString("address"));
+        assertEquals(1211, settings(l).getInt("port"));
+        assertEquals(ID, settings(l).getString("id"));
+        assertFalse(settings(l).has("vnext") || settings(l).has("users"));
+        assertTrue("the user is asked about the certificate", l.insecure);
+        assertEquals("x.example.com", l.serverName);
+        JSONObject c = new JSONObject(V2rayConfig.build(l, "AA"));
+        JSONArray out = c.getJSONArray("outbounds");
+        assertFalse(out.getJSONObject(0).has("mux"));
+        JSONObject tls = out.getJSONObject(0).getJSONObject("streamSettings").getJSONObject("tlsSettings");
+        assertEquals("{\"pinnedPeerCertSha256\":\"AA\"}", tls.toString());
+        assertEquals("p", out.getJSONObject(1).getJSONObject("settings").getString("password"));
+        assertEquals("proxy", out.getJSONObject(1).getJSONObject("streamSettings").getJSONObject("sockopt")
+                .getString("dialerProxy"));
+        assertEquals("[\"tun\"]", c.getJSONObject("routing").getJSONArray("rules").getJSONObject(0)
+                .getJSONArray("inboundTag").toString());
     }
 }

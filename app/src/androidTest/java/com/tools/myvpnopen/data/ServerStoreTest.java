@@ -23,6 +23,7 @@ import java.io.FileOutputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.util.Arrays;
+import java.util.HashSet;
 
 @RunWith(AndroidJUnit4.class)
 public class ServerStoreTest {
@@ -102,6 +103,9 @@ public class ServerStoreTest {
         assertEquals("C B2 own ", names.toString());
         assertEquals("still the same server", b.id, open().selected().id);
         assertEquals("AA", open().selected().pin);
+
+        store.remove(new HashSet<>(Arrays.asList(store.list().get(0).id, b.id)));
+        assertEquals("own", open().selected().name);
 
         store.removeSource(url);
         assertEquals("own", open().selected().name);

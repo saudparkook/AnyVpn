@@ -21,9 +21,11 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.security.GeneralSecurityException;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /** The server list, kept in app-private storage. Passwords are encrypted. */
 public final class ServerStore {
@@ -93,12 +95,14 @@ public final class ServerStore {
         saveOrRestore(before);
     }
 
-    public synchronized void remove(String id) throws IOException {
-        int i = index(id);
-        if (i < 0) return;
+    public void remove(String id) throws IOException {
+        remove(Collections.singleton(id));
+    }
+
+    /** All of them or, when saving fails, none. */
+    public synchronized void remove(Set<String> ids) throws IOException {
         List<Server> before = new ArrayList<>(servers);
-        servers.remove(i);
-        saveOrRestore(before);
+        if (servers.removeIf(s -> ids.contains(s.id))) saveOrRestore(before);
     }
 
     public synchronized void addAll(List<Server> added) throws IOException {

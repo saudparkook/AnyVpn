@@ -4,6 +4,7 @@ import android.content.Context;
 import android.net.VpnService;
 import android.os.ParcelFileDescriptor;
 
+import com.tools.myvpnopen.R;
 import com.tools.myvpnopen.vpn.VpnEngine;
 import com.tools.myvpnopen.vpn.VpnState;
 
@@ -49,22 +50,22 @@ public final class V2rayEngine implements VpnEngine {
         try {
             V2rayCore.init(context);
             host.onLog(Libv2ray.checkVersionX());
-            V2rayLink link = V2rayConfig.isJson(config) ? null : V2rayLink.parse(config);
-            if (link != null) host.onLog(link.type + " " + link.address());
-            if (link != null && link.insecure && pin.isEmpty()) {
+            V2rayLink link = V2rayLink.parse(config);
+            host.onLog(link.type + " " + link.address());
+            if (link.insecure && pin.isEmpty()) {
                 host.onPhase(VpnState.Phase.CONNECTING, "WAIT");
                 String fingerprint = V2rayCore.certificate(link);
                 if (isStopped()) return new Result(null, null);
                 host.onLog("certificate: SHA-256 " + fingerprint);
                 return Result.untrusted(fingerprint);
             }
-            String json = V2rayConfig.build(config, link, pin);
+            String json = V2rayConfig.build(link, pin);
 
             host.onPhase(VpnState.Phase.CONNECTING, "ASSIGN_IP");
             // The core's own connections stay outside: SplitTunnel never lets
             // this app into its tunnel. IPv6 is not mentioned, so it is blocked.
             VpnService.Builder b = host.newTunnel();
-            b.setSession(link == null ? "Xray" : link.name).setMtu(V2rayConfig.MTU)
+            b.setSession(link.name).setMtu(V2rayConfig.MTU)
                     .addAddress(TUN_ADDRESS, 30).addRoute("0.0.0.0", 0)
                     .addDnsServer("1.1.1.1").addDnsServer("8.8.8.8");
             tun = b.establish();
@@ -76,7 +77,10 @@ public final class V2rayEngine implements VpnEngine {
                 if (!start(json, tun.getFd())) break;
                 // The core starts whether or not the server answers, so ask through it.
                 String problem = probe(host);
-                if (problem != null && first && !isInterrupted()) return new Result(problem, null);
+                if (problem != null && first && !isInterrupted()) {
+                    if (link.pathMissing) problem = context.getString(R.string.error_no_path) + "\n\n" + problem;
+                    return new Result(problem, null);
+                }
                 if (problem == null) {
                     first = false;
                     watch();

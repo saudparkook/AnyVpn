@@ -11,7 +11,7 @@ import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
 
-/** One share link (vless, vmess, trojan, ss, hysteria2, socks) as an Xray outbound. */
+/** One share link (vless, vmess, trojan, ss, hysteria2, socks) or JSON configuration as an Xray outbound. */
 public final class V2rayLink {
 
     /** Why a link cannot be used. */
@@ -25,11 +25,15 @@ public final class V2rayLink {
     public String name;
     public String host;
     public int port;
-    final JSONObject outbound = new JSONObject();
+    JSONObject outbound = new JSONObject();
+    /** The configuration around the outbound; null for a link. */
+    JSONObject whole;
     /** The link asks to skip the certificate check: the user has to confirm the certificate instead. */
     boolean insecure;
     /** Name to ask for when looking at the certificate. */
     String serverName = "";
+    /** The link promises an HTTP header but not its path, so servers that check it hang up. */
+    boolean pathMissing;
     /** TLS runs over QUIC instead of TCP. */
     boolean quic;
 
@@ -63,6 +67,7 @@ public final class V2rayLink {
 
     public static V2rayLink parse(String link) throws BadLinkException {
         link = link.trim();
+        if (link.startsWith("{")) return json(link);
         String type = typeOf(link);
         if (type == null) throw new BadLinkException("unknown link type");
         V2rayLink l = new V2rayLink(type);
@@ -75,7 +80,38 @@ public final class V2rayLink {
         return l;
     }
 
+    /** A complete Xray configuration; the first outbound is the one that matters. */
+    private static V2rayLink json(String text) throws BadLinkException {
+        V2rayLink l = new V2rayLink("Xray");
+        try {
+            l.whole = new JSONObject(text);
+            JSONArray outbounds = l.whole.getJSONArray("outbounds");
+            for (int i = 0; i < outbounds.length(); i++) {
+                JSONObject o = outbounds.getJSONObject(i);
+                OldFormat.update(o);
+                JSONObject stream = o.optJSONObject("streamSettings");
+                JSONObject tls = stream == null ? null : stream.optJSONObject("tlsSettings");
+                Object skip = tls == null ? null : tls.remove("allowInsecure");
+                if (i > 0) continue;
+                l.outbound = o;
+                JSONObject s = o.optJSONObject("settings");
+                l.host = s == null ? "" : s.optString("address");
+                l.port = s == null ? 0 : s.optInt("port");
+                if (tls != null) {
+                    l.insecure = isTrue(String.valueOf(skip)) && tls.optString("pinnedPeerCertSha256").isEmpty();
+                    l.serverName = or(tls.optString("serverName"), l.host);
+                    l.quic = stream.optString("network").equals("hysteria");
+                }
+            }
+        } catch (JSONException e) {
+            throw new BadLinkException("malformed JSON: " + e.getMessage());
+        }
+        l.name = or(l.whole.optString("remarks").trim(), l.host.isEmpty() ? "Xray JSON" : l.address());
+        return l;
+    }
+
     public String address() {
+        if (port == 0) return host;
         return (host.indexOf(':') >= 0 ? "[" + host + "]" : host) + ":" + port;
     }
 
@@ -329,12 +365,12 @@ public final class V2rayLink {
         String path = get(q, "path");
         JSONObject s = new JSONObject();
         JSONObject t = new JSONObject();
-        JSONArray masks = null;
         switch (net) {
             case "tcp":
             case "raw":
                 s.put("network", "raw");
                 if (get(q, "headerType").equals("http")) {
+                    pathMissing = path.isEmpty();
                     JSONObject headers = new JSONObject().put("Connection", new JSONArray().put("keep-alive"));
                     if (!http.isEmpty()) headers.put("Host", list(http));
                     t.put("header", new JSONObject().put("type", "http").put("request", new JSONObject()
@@ -364,20 +400,12 @@ public final class V2rayLink {
             case "kcp":
             case "mkcp":
                 s.put("network", "kcp").put("kcpSettings", t);
-                // Header and seed of mKCP became masks in current cores.
-                masks = new JSONArray();
-                String header = get(q, "headerType");
-                if (!header.isEmpty() && !header.equals("none")) {
-                    if (header.equals("wechat-video")) header = "wechat";
-                    masks.put(mask("mkcp-legacy", new JSONObject().put("header", header)));
-                }
-                masks.put(mask("mkcp-legacy", new JSONObject().put("value", get(q, "seed"))));
+                s.put("finalmask", OldFormat.kcpMask(get(q, "headerType"), get(q, "seed")));
                 break;
             default:
                 throw new BadLinkException("transport \"" + net + "\" was removed from Xray or is unknown");
         }
         if (!get(q, "fm").isEmpty()) s.put("finalmask", new JSONObject(get(q, "fm")));
-        else if (masks != null) s.put("finalmask", new JSONObject().put("udp", masks));
 
         String security = or(get(q, "security"), defaultSecurity).toLowerCase(Locale.ROOT);
         String sni = get(q, "sni");

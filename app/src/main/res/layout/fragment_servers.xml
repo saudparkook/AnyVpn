@@ -8,6 +8,7 @@
         android:layout_height="match_parent"
         android:orientation="vertical">
         <LinearLayout
+            android:id="@+id/header"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
@@ -40,6 +41,62 @@
                 android:contentDescription="@string/subscription_update"
                 android:tooltipText="@string/subscription_update"
                 app:icon="@drawable/ic_refresh" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/choose"
+                style="?attr/materialIconButtonStyle"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:contentDescription="@string/choose"
+                android:tooltipText="@string/choose"
+                app:icon="@drawable/ic_checklist" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/choose_header"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:gravity="center_vertical"
+            android:paddingHorizontal="12dp"
+            android:visibility="gone">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/choose_close"
+                style="?attr/materialIconButtonStyle"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:contentDescription="@string/cancel"
+                android:tooltipText="@string/cancel"
+                app:icon="@drawable/ic_close" />
+
+            <TextView
+                android:id="@+id/choose_count"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="8dp"
+                android:layout_weight="1"
+                android:textAlignment="viewStart"
+                android:textAppearance="?attr/textAppearanceTitleLarge" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/choose_all"
+                style="?attr/materialIconButtonStyle"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:contentDescription="@string/choose_all"
+                android:tooltipText="@string/choose_all"
+                app:icon="@drawable/ic_checklist" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/choose_delete"
+                style="?attr/materialIconButtonStyle"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:contentDescription="@string/delete"
+                android:tooltipText="@string/delete"
+                app:icon="@drawable/ic_delete"
+                app:iconTint="@color/delete" />
         </LinearLayout>
 
         <com.google.android.material.progressindicator.LinearProgressIndicator

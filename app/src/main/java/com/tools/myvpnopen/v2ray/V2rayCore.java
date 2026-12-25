@@ -43,9 +43,9 @@ public final class V2rayCore {
 
     static long delay(Context context, String config, String pin, String url) throws Exception {
         init(context);
-        V2rayLink link = V2rayConfig.isJson(config) ? null : V2rayLink.parse(config);
-        if (link != null && link.insecure && pin.isEmpty()) throw new IOException("the certificate is not confirmed");
-        return Libv2ray.measureOutboundDelay(V2rayConfig.build(config, link, pin), url);
+        V2rayLink link = V2rayLink.parse(config);
+        if (link.insecure && pin.isEmpty()) throw new IOException("the certificate is not confirmed");
+        return Libv2ray.measureOutboundDelay(V2rayConfig.build(link, pin), url);
     }
 
     /** The certificate the server shows, in the format of {@link VpnEngine.Result#untrustedCertificate}. */
