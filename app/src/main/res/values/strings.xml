@@ -1,0 +1,155 @@
+<resources>
+    <string name="app_name">راهبان</string>
+
+    <string name="state_idle">آماده‌ی اتصال</string>
+    <string name="state_connecting">در حال اتصال…</string>
+    <string name="state_connected">متصل</string>
+    <string name="state_waiting_network">در انتظار شبکه…</string>
+    <string name="state_disconnecting">در حال قطع اتصال…</string>
+
+    <string name="connect">اتصال</string>
+    <string name="disconnect">قطع اتصال</string>
+    <string name="reconnect">اتصال دوباره</string>
+
+    <string name="sstp_server">آدرس سرور</string>
+    <string name="sstp_port">پورت</string>
+    <string name="cert_title">گواهی سرور شناخته‌شده نیست</string>
+    <string name="cert_message">گواهی این سرور را هیچ مرجع معتبری برای این آدرس تأیید نکرده است. اگر سرور گواهی خودش را دارد، این اثر انگشت SHA-256 را با سرور مقایسه کنید:\n\n%1$s\n\nاگر یکی نیست تأیید نکنید؛ ممکن است کسی بین شما و سرور باشد و رمز شما را ببیند.</string>
+    <string name="cert_changed">\n\nتوجه: گواهی این سرور با گواهی‌ای که قبلاً تأیید کرده بودید فرق دارد.</string>
+    <string name="cert_trust">یکی است، تأیید می‌کنم</string>
+
+    <string name="profile_files_title">فایل‌های جانبی لازم است</string>
+    <string name="profile_files_message">این پروفایل به فایل‌های زیر اشاره می‌کند. همه را با هم انتخاب کنید:\n\n%1$s</string>
+    <string name="profile_files_pick">انتخاب فایل‌ها</string>
+    <string name="profile_saved">پروفایل ذخیره شد</string>
+
+    <string name="username">نام کاربری</string>
+    <string name="password">رمز عبور</string>
+    <string name="key_password">رمز کلید خصوصی</string>
+    <string name="save_password">ذخیره‌ی رمز روی این گوشی</string>
+    <string name="legacy">سازگاری با سرورهای قدیمی</string>
+    <string name="legacy_hint">رمزنگاری قدیمی و فشرده‌سازی را مجاز می‌کند. فقط اگر بدون آن وصل نمی‌شود روشن کنید.</string>
+
+    <string name="split_title">تفکیک ترافیک</string>
+    <string name="split_pick">انتخاب برنامه‌ها (%1$d)</string>
+    <string name="split_changed">برای اعمال تغییر باید دوباره وصل شوید</string>
+
+    <string name="apps_search">جستجوی برنامه</string>
+    <string name="apps_only_title">این برنامه‌ها از VPN رد شوند</string>
+    <string name="apps_except_title">این برنامه‌ها از VPN رد نشوند</string>
+
+    <string name="log">گزارش اتصال</string>
+    <string name="copy">کپی</string>
+    <string name="close">بستن</string>
+    <string name="ok">تأیید</string>
+    <string name="cancel">انصراف</string>
+    <string name="challenge_title">تأیید دومرحله‌ای</string>
+
+    <string name="notification_channel">وضعیت VPN</string>
+
+    <string name="error_no_server">آدرس سرور SSTP درست نیست</string>
+    <string name="error_port">پورت باید عددی بین ۱ و ۶۵۵۳۵ باشد</string>
+    <string name="error_no_apps">هیچ برنامه‌ای برای عبور از VPN انتخاب نشده است</string>
+    <string name="error_permission">بدون اجازه‌ی VPN نمی‌توان وصل شد</string>
+    <string name="error_credentials">نام کاربری و رمز را وارد کنید</string>
+    <string name="error_read">فایل خوانده نشد</string>
+    <string name="error_too_large">این فایل برای پروفایل OpenVPN بیش از حد بزرگ است</string>
+    <string name="error_profile">این پروفایل قابل استفاده نیست:\n\n%1$s</string>
+    <string name="error_auth">نام کاربری یا رمز اشتباه است</string>
+
+    <string name="step_resolve">پیدا کردن سرور</string>
+    <string name="step_connect">اتصال به سرور</string>
+    <string name="step_wait">منتظر پاسخ سرور</string>
+    <string name="step_config">دریافت تنظیمات</string>
+    <string name="step_tunnel">ساخت تونل</string>
+    <string name="step_retry">تلاش دوباره</string>
+
+    <string name="slogan">هر برنامه، از راه خودش</string>
+    <string name="author" translatable="false">saudparkook</string>
+    <string name="nav_home">اتصال</string>
+    <string name="nav_servers">سرورها</string>
+    <string name="nav_split">تفکیک</string>
+    <string name="nav_more">بیشتر</string>
+    <string name="back">بازگشت</string>
+    <string name="save">ذخیره</string>
+    <string name="delete">حذف</string>
+    <string name="edit_server">ویرایش %1$s</string>
+    <string name="received">دریافت</string>
+    <string name="sent">ارسال</string>
+    <string name="server_summary">%1$s · %2$s</string>
+
+    <string name="add">افزودن سرور</string>
+    <string name="add_title">افزودن سرور</string>
+    <string name="add_v2ray">لینک V2Ray</string>
+    <string name="add_v2ray_hint">تایپ یا چسباندن لینک، چند لینک یا لینک اشتراک</string>
+    <string name="add_qr">اسکن QR</string>
+    <string name="add_qr_hint">با دوربین گوشی</string>
+    <string name="link">لینک یا کانفیگ</string>
+    <string name="link_hint">لینک vless، vmess، trojan، ss، hysteria2 یا socks، چند لینک زیر هم، کانفیگ JSON، یا لینک اشتراک https که چند کانفیگ دارد.</string>
+    <string name="paste">چسباندن</string>
+    <string name="scan_prompt">QR را داخل کادر بگیرید</string>
+    <string name="link_invalid">لینک یا کانفیگ V2Ray قابل استفاده‌ای در این متن نیست</string>
+    <string name="link_problem">این کانفیگ قابل استفاده نیست:\n\n%1$s</string>
+    <string name="servers_added">%1$d سرور آماده است</string>
+    <string name="servers_skipped">%1$d مورد پشتیبانی نمی‌شد و کنار گذاشته شد</string>
+    <string name="subscription_update">به‌روزرسانی اشتراک‌ها</string>
+    <string name="subscription_https">لینک اشتراک باید با https شروع شود. با http هر کسی در مسیر می‌تواند کانفیگ‌های شما را ببیند.</string>
+    <string name="subscription_failed">اشتراک گرفته نشد:\n\n%1$s</string>
+    <string name="subscription_empty">این لینک هیچ کانفیگ قابل استفاده‌ای ندارد</string>
+    <string name="delete_subscription">حذف کل اشتراک</string>
+    <string name="delay_test">تست سرعت پاسخ سرورها</string>
+    <string name="delay_ms">%1$d ms</string>
+    <string name="delay_failed">ناموفق</string>
+
+    <string name="add_openvpn">فایل OpenVPN</string>
+    <string name="add_openvpn_hint">فایل ovpn را از حافظه‌ی گوشی انتخاب کنید</string>
+    <string name="add_sstp">سرور SSTP</string>
+    <string name="add_sstp_hint">آدرس، نام کاربری و رمز را وارد کنید</string>
+    <string name="servers_empty">هنوز سروری اضافه نکرده‌اید</string>
+    <string name="servers_empty_hint">با دکمه‌ی «افزودن سرور» اولین سرورتان را بسازید</string>
+    <string name="server_new">سرور تازه</string>
+    <string name="server_edit">ویرایش سرور</string>
+    <string name="server_name">نام دلخواه</string>
+    <string name="server_file">سرور داخل فایل: %1$s</string>
+    <string name="server_delete">سرور «%1$s» حذف شود؟</string>
+    <string name="password_hint">رمز به‌صورت رمزنگاری‌شده ذخیره می‌شود. اگر خالی بماند، هنگام اتصال پرسیده می‌شود.</string>
+    <string name="credentials_title">ورود به «%1$s»</string>
+    <string name="legacy_needed">این فایل تنظیمات قدیمی دارد و فقط با حالت «سازگاری با سرورهای قدیمی» باز می‌شود. این حالت رمزنگاری ضعیف‌تری را مجاز می‌کند. برای این سرور روشن شود؟</string>
+    <string name="legacy_enable">روشن شود</string>
+    <string name="error_save">ذخیره نشد: %1$s</string>
+
+    <string name="split_intro">تعیین کنید کدام برنامه‌ها از VPN رد شوند. این انتخاب برای همه‌ی سرورهاست.</string>
+    <string name="split_all">همه‌ی برنامه‌ها</string>
+    <string name="split_all_hint">کل اینترنت گوشی از VPN رد می‌شود</string>
+    <string name="split_only">فقط برنامه‌های انتخابی</string>
+    <string name="split_only_hint">بقیه‌ی برنامه‌ها مستقیم وصل می‌شوند</string>
+    <string name="split_except">همه به‌جز انتخابی‌ها</string>
+    <string name="split_except_hint">برای برنامه‌های بانکی و سایت‌های داخلی مناسب است</string>
+    <string name="split_only_count">فقط %1$d برنامه از VPN رد می‌شود</string>
+    <string name="split_except_count">همه به‌جز %1$d برنامه از VPN رد می‌شوند</string>
+
+    <string name="log_hint">جزئیات آخرین اتصال، برای رفع مشکل</string>
+    <string name="log_empty">هنوز گزارشی نیست</string>
+    <string name="log_copied">گزارش کپی شد</string>
+    <string name="about">درباره ما</string>
+    <string name="about_hint">سازنده، هرمیت وب و مجوزها</string>
+    <string name="version">نسخه‌ی %1$s</string>
+    <string name="about_app">راهبان چیست؟</string>
+    <string name="about_app_text">راهبان چند پروتکل VPN را در یک برنامه جمع می‌کند و می‌گذارد شما تعیین کنید هر برنامه از کدام راه به اینترنت برسد: از VPN یا مستقیم.</string>
+    <string name="about_me">سازنده: سعود پرکوک</string>
+    <string name="about_me_text">برنامه‌نویس اندروید، جاوا و PHP، اهل بندرخمیر در استان هرمزگان.</string>
+    <string name="about_hermit">هرمیت وب</string>
+    <string name="about_hermit_text">خدمات هاست، دامنه، سرور اختصاصی و سرور مدیریت‌شده، و طراحی وب‌سایت.</string>
+    <string name="link_site">وب‌سایت شخصی</string>
+    <string name="link_site_url" translatable="false">https://saudparkook.ir</string>
+    <string name="link_telegram">تلگرام</string>
+    <string name="link_telegram_url" translatable="false">https://t.me/saudparkook</string>
+    <string name="link_instagram">اینستاگرام</string>
+    <string name="link_instagram_url" translatable="false">https://www.instagram.com/saudparkook</string>
+    <string name="link_github">گیت‌هاب</string>
+    <string name="link_github_url" translatable="false">https://github.com/saudparkook</string>
+    <string name="link_hermit">وب‌سایت هرمیت وب</string>
+    <string name="link_hermit_url" translatable="false">https://hermitweb.ir</string>
+    <string name="licenses">مجوزهای متن‌باز</string>
+    <string name="licenses_text" translatable="false">OpenVPN 3 Core — MPL-2.0\nOpenSSL — Apache-2.0\nAsio — Boost Software License 1.0\nXray-core — MPL-2.0\nAndroidLibXrayLite — LGPL-3.0\nZXing, ZXing Android Embedded — Apache-2.0\nLZ4, xxHash — BSD 2-Clause\nJsonCpp — MIT\nAndroidX, Material Components — Apache-2.0</string>
+</resources>

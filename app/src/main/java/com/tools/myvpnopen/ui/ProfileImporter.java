@@ -1,0 +1,176 @@
+package com.tools.myvpnopen.ui;
+
+import android.database.Cursor;
+import android.net.Uri;
+import android.os.Bundle;
+import android.provider.OpenableColumns;
+
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
+
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import com.tools.myvpnopen.R;
+import com.tools.myvpnopen.data.Server;
+import com.tools.myvpnopen.data.ServerStore;
+import com.tools.myvpnopen.openvpn.ProfileInfo;
+import com.tools.myvpnopen.openvpn.ProfileInliner;
+import com.tools.myvpnopen.vpn.VpnProtocol;
+
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+
+/** Turns an ovpn file, with its certificate files if any, into a server. */
+final class ProfileImporter {
+
+    /** The core refuses larger profiles anyway. */
+    private static final int MAX_FILE_SIZE = 256 * 1024;
+    private static final String STATE_NAME = "pending_name";
+    private static final String STATE_PROFILE = "pending_profile";
+
+    private final MainActivity activity;
+    private final ActivityResultLauncher<String[]> openProfile;
+    private final ActivityResultLauncher<String[]> openFiles;
+
+    /** Profile that waits for its separate certificate files. */
+    private String pendingName;
+    private String pendingProfile;
+
+    ProfileImporter(MainActivity activity, Bundle saved) {
+        this.activity = activity;
+        if (saved != null) {
+            pendingName = saved.getString(STATE_NAME);
+            pendingProfile = saved.getString(STATE_PROFILE);
+        }
+        openProfile = activity.registerForActivityResult(
+                new ActivityResultContracts.OpenDocument(), this::onProfile);
+        openFiles = activity.registerForActivityResult(
+                new ActivityResultContracts.OpenMultipleDocuments(), this::onFiles);
+    }
+
+    void save(Bundle out) {
+        out.putString(STATE_NAME, pendingName);
+        out.putString(STATE_PROFILE, pendingProfile);
+    }
+
+    void pick() {
+        openProfile.launch(new String[]{"*/*"});
+    }
+
+    private void message(int text, Object... args) {
+        Dialogs.message(activity, activity.getString(text, args));
+    }
+
+    private void onProfile(Uri uri) {
+        if (uri == null) return;
+        String text = read(uri);
+        if (text == null) return;
+        pendingName = fileName(uri);
+        pendingProfile = text;
+        Set<String> files = ProfileInliner.referencedFiles(text);
+        if (files.isEmpty()) {
+            finish(new HashMap<>());
+            return;
+        }
+        new MaterialAlertDialogBuilder(activity)
+                .setTitle(R.string.profile_files_title)
+                .setMessage(activity.getString(R.string.profile_files_message, String.join("\n", files)))
+                .setPositiveButton(R.string.profile_files_pick, (d, w) -> openFiles.launch(new String[]{"*/*"}))
+                .setNegativeButton(R.string.cancel, null)
+                .show();
+    }
+
+    private void onFiles(List<Uri> uris) {
+        if (uris.isEmpty() || pendingProfile == null) return;
+        Map<String, String> files = new HashMap<>();
+        for (Uri u : uris) {
+            String text = read(u);
+            if (text == null) return;
+            files.put(fileName(u).toLowerCase(Locale.ROOT), text);
+        }
+        finish(files);
+    }
+
+    private void finish(Map<String, String> files) {
+        String text = ProfileInliner.inline(pendingProfile, files);
+        Set<String> missing = ProfileInliner.referencedFiles(text);
+        if (!missing.isEmpty()) {
+            message(R.string.profile_files_message, String.join("\n", missing));
+            return;
+        }
+        ProfileInfo info = ProfileInfo.parse(text, false);
+        if (info.error == null) {
+            add(text, info, false);
+            return;
+        }
+        ProfileInfo old = ProfileInfo.parse(text, true);
+        if (old.error != null) {
+            message(R.string.error_profile, info.error);
+            return;
+        }
+        new MaterialAlertDialogBuilder(activity)
+                .setMessage(R.string.legacy_needed)
+                .setPositiveButton(R.string.legacy_enable, (d, w) -> add(text, old, true))
+                .setNegativeButton(R.string.cancel, null)
+                .show();
+    }
+
+    private void add(String text, ProfileInfo info, boolean legacy) {
+        Server s = new Server(VpnProtocol.OPENVPN);
+        s.name = pendingName.replaceFirst("(?i)\\.(ovpn|conf)$", "");
+        if (s.name.isEmpty()) s.name = info.server;
+        s.address = info.server;
+        s.config = text;
+        s.user = info.lockedUser;
+        s.legacy = legacy;
+        ServerStore store = ServerStore.get(activity);
+        try {
+            store.put(s);
+        } catch (IOException e) {
+            message(R.string.error_save, e.getMessage());
+            return;
+        }
+        store.select(s.id);
+        pendingName = null;
+        pendingProfile = null;
+        if (info.needsCredentials || info.needsKeyPassword) {
+            activity.startActivity(ServerActivity.edit(activity, s.id));
+        } else {
+            activity.notice(R.string.profile_saved);
+        }
+    }
+
+    private String read(Uri uri) {
+        try (InputStream in = activity.getContentResolver().openInputStream(uri)) {
+            if (in == null) throw new IOException("no stream");
+            ByteArrayOutputStream out = new ByteArrayOutputStream();
+            byte[] buf = new byte[8192];
+            for (int n; (n = in.read(buf)) > 0; ) {
+                out.write(buf, 0, n);
+                if (out.size() > MAX_FILE_SIZE) {
+                    message(R.string.error_too_large);
+                    return null;
+                }
+            }
+            return new String(out.toByteArray(), StandardCharsets.UTF_8);
+        } catch (IOException | SecurityException e) {
+            message(R.string.error_read);
+            return null;
+        }
+    }
+
+    private String fileName(Uri uri) {
+        try (Cursor c = activity.getContentResolver()
+                .query(uri, new String[]{OpenableColumns.DISPLAY_NAME}, null, null, null)) {
+            if (c != null && c.moveToFirst() && c.getString(0) != null) return c.getString(0);
+        }
+        String last = uri.getLastPathSegment();
+        return last == null ? "" : last.substring(last.lastIndexOf('/') + 1);
+    }
+}
