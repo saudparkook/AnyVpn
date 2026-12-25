@@ -6,6 +6,7 @@ import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
 import com.tools.myvpnopen.data.Server;
+import com.tools.myvpnopen.v2ray.HttpPaths;
 import com.tools.myvpnopen.v2ray.V2rayCore;
 import com.tools.myvpnopen.vpn.VpnProtocol;
 
@@ -40,13 +41,14 @@ final class DelayTester {
         workers = mine;
         DELAYS.clear();
         Context app = context.getApplicationContext();
+        HttpPaths paths = new HttpPaths(servers);
         for (Server s : servers) {
             if (s.protocol != VpnProtocol.V2RAY) continue;
             DELAYS.put(s.id, RUNNING);
             mine.execute(() -> {
                 long ms;
                 try {
-                    ms = V2rayCore.delay(app, s.config, s.pin);
+                    ms = V2rayCore.delay(app, s.config, s.pin, paths.of(s));
                 } catch (Exception e) {
                     ms = FAILED;
                 }

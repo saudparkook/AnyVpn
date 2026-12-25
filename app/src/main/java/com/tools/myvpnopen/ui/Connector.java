@@ -171,6 +171,8 @@ final class Connector {
             if (server != null) confirmCertificate(server, r.untrustedCertificate);
         } else if (r.challengeCookie != null) {
             if (server != null) answerChallenge(server, r.challengeCookie);
+        } else if (r.pathNeeded && server != null) {
+            askPath(server);
         } else if (r.error.startsWith("AUTH_FAILED") && server != null) {
             new MaterialAlertDialogBuilder(activity)
                     .setMessage(activity.getString(R.string.error_auth) + "\n\n" + r.error)
@@ -181,6 +183,19 @@ final class Connector {
         } else {
             Dialogs.message(activity, r.error);
         }
+    }
+
+    /** Neither the link nor another server of the same service told the path. */
+    private void askPath(Server server) {
+        Dialogs.ask(activity, activity.getString(R.string.path_title, server.name),
+                activity.getString(R.string.path_message), server.path.isEmpty() ? "/" : server.path, answer -> {
+                    String path = answer.trim();
+                    if (path.isEmpty()) return;
+                    server.path = path.startsWith("/") ? path : "/" + path;
+                    save(server);
+                    store.select(server.id);
+                    connect();
+                });
     }
 
     private void confirmCertificate(Server server, String fingerprint) {

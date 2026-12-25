@@ -110,6 +110,22 @@ public final class V2rayLink {
         return l;
     }
 
+    /** The request that disguises a raw connection as HTTP, or null. */
+    JSONObject headerRequest() {
+        JSONObject stream = outbound.optJSONObject("streamSettings");
+        if (stream == null) return null;
+        JSONObject raw = stream.optJSONObject("rawSettings");
+        if (raw == null) raw = stream.optJSONObject("tcpSettings");
+        JSONObject header = raw == null ? null : raw.optJSONObject("header");
+        return header == null ? null : header.optJSONObject("request");
+    }
+
+    /** Fills in the path that the link left out. */
+    V2rayLink withPath(String path) throws JSONException {
+        if (pathMissing && !path.isEmpty()) headerRequest().put("path", new JSONArray().put(path));
+        return this;
+    }
+
     public String address() {
         if (port == 0) return host;
         return (host.indexOf(':') >= 0 ? "[" + host + "]" : host) + ":" + port;

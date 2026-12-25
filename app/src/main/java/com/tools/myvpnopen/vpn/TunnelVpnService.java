@@ -24,6 +24,7 @@ import com.tools.myvpnopen.openvpn.OpenVpnEngine;
 import com.tools.myvpnopen.sstp.SstpAddress;
 import com.tools.myvpnopen.sstp.SstpEngine;
 import com.tools.myvpnopen.ui.MainActivity;
+import com.tools.myvpnopen.v2ray.HttpPaths;
 import com.tools.myvpnopen.v2ray.V2rayEngine;
 
 import java.util.concurrent.ExecutorService;
@@ -149,7 +150,8 @@ public final class TunnelVpnService extends VpnService {
             case OPENVPN:
                 return new OpenVpnEngine(server.config, server.legacy, credentials);
             case V2RAY:
-                return new V2rayEngine(this, server.config, server.pin);
+                return new V2rayEngine(this, server.config, server.pin,
+                        new HttpPaths(ServerStore.get(this).list()).of(server));
             default:
                 throw new IllegalStateException(server.protocol.title);
         }

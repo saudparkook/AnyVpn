@@ -72,6 +72,12 @@ public class ServersFragment extends Fragment {
             showMarked();
         });
         view.findViewById(R.id.choose_delete).setOnClickListener(v -> confirmDelete(new HashSet<>(marked)));
+        view.findViewById(R.id.choose_export).setOnClickListener(v -> {
+            List<Server> chosen = new ArrayList<>();
+            for (Server s : store.list()) if (marked.contains(s.id)) chosen.add(s);
+            if (chosen.size() == 1 && Exporter.supports(chosen.get(0))) new Exporter(main).show(chosen.get(0));
+            else new Exporter(main).show(chosen);
+        });
         main.getOnBackPressedDispatcher().addCallback(getViewLifecycleOwner(), back);
         choose(false);
         store.changes().observe(getViewLifecycleOwner(), n -> {
@@ -116,6 +122,7 @@ public class ServersFragment extends Fragment {
         View v = requireView();
         ((TextView) v.findViewById(R.id.choose_count)).setText(getString(R.string.chosen, marked.size()));
         v.findViewById(R.id.choose_delete).setEnabled(!marked.isEmpty());
+        v.findViewById(R.id.choose_export).setEnabled(!marked.isEmpty());
         adapter.notifyDataSetChanged();
     }
 
@@ -127,10 +134,13 @@ public class ServersFragment extends Fragment {
     private void showMenu(View anchor, Server s) {
         PopupMenu menu = new PopupMenu(requireContext(), anchor);
         menu.inflate(R.menu.server_row);
+        menu.getMenu().findItem(R.id.export).setVisible(Exporter.supports(s));
         menu.setOnMenuItemClickListener(item -> {
             int id = item.getItemId();
             if (id == R.id.edit) {
                 startActivity(ServerActivity.edit(requireContext(), s.id));
+            } else if (id == R.id.export) {
+                new Exporter((MainActivity) requireActivity()).show(s);
             } else if (id == R.id.delete) {
                 confirmDelete(Collections.singleton(s.id));
             } else {

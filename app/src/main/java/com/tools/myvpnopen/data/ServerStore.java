@@ -183,7 +183,8 @@ public final class ServerStore {
                         .put("keyPassword", seal(s.keyPassword))
                         .put("legacy", s.legacy)
                         .put("pin", s.pin)
-                        .put("source", s.source));
+                        .put("source", s.source)
+                        .put("path", s.path));
             }
         } catch (JSONException e) {
             throw new IOException(e);
@@ -219,6 +220,7 @@ public final class ServerStore {
                 s.legacy = o.optBoolean("legacy");
                 s.pin = o.optString("pin");
                 s.source = o.optString("source");
+                s.path = o.optString("path");
                 servers.add(s);
             }
         } catch (IOException | JSONException e) {

@@ -155,7 +155,10 @@ public class ServerActivity extends AppCompatActivity {
                 return;
             }
             V2rayConfig.Entry e = found.servers.get(0);
-            if (!e.config.equals(server.config)) server.pin = "";
+            if (!e.config.equals(server.config)) {
+                server.pin = "";
+                server.path = "";
+            }
             server.config = e.config;
             server.address = e.address;
         } else {

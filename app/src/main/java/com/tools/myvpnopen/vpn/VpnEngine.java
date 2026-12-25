@@ -27,18 +27,26 @@ public interface VpnEngine {
         /** Fingerprint of a server certificate that the user has to confirm. */
         public final String untrustedCertificate;
 
+        /** The V2Ray link lacks the HTTP path that the server seems to insist on. */
+        public final boolean pathNeeded;
+
         public Result(String error, String challengeCookie) {
-            this(error, challengeCookie, null);
+            this(error, challengeCookie, null, false);
         }
 
-        private Result(String error, String challengeCookie, String untrustedCertificate) {
+        private Result(String error, String challengeCookie, String untrustedCertificate, boolean pathNeeded) {
             this.error = error;
             this.challengeCookie = challengeCookie;
             this.untrustedCertificate = untrustedCertificate;
+            this.pathNeeded = pathNeeded;
         }
 
         public static Result untrusted(String fingerprint) {
-            return new Result(null, null, fingerprint);
+            return new Result(null, null, fingerprint, false);
+        }
+
+        public static Result pathNeeded(String error) {
+            return new Result(error, null, null, true);
         }
     }
 

@@ -4,7 +4,6 @@ import android.content.Context;
 import android.net.VpnService;
 import android.os.ParcelFileDescriptor;
 
-import com.tools.myvpnopen.R;
 import com.tools.myvpnopen.vpn.VpnEngine;
 import com.tools.myvpnopen.vpn.VpnState;
 
@@ -24,6 +23,7 @@ public final class V2rayEngine implements VpnEngine {
     private final Context context;
     private final String config;
     private final String pin;
+    private final String path;
 
     private volatile long received;
     private volatile long sent;
@@ -37,11 +37,13 @@ public final class V2rayEngine implements VpnEngine {
     /**
      * @param config a share link or a whole configuration in JSON
      * @param pin    fingerprint of a certificate the user confirmed, or empty
+     * @param path   HTTP path for a link that came without one, or empty
      */
-    public V2rayEngine(Context context, String config, String pin) {
+    public V2rayEngine(Context context, String config, String pin, String path) {
         this.context = context;
         this.config = config;
         this.pin = pin;
+        this.path = path;
     }
 
     @Override
@@ -50,7 +52,10 @@ public final class V2rayEngine implements VpnEngine {
         try {
             V2rayCore.init(context);
             host.onLog(Libv2ray.checkVersionX());
-            V2rayLink link = V2rayLink.parse(config);
+            V2rayLink link = V2rayLink.parse(config).withPath(path);
+            if (link.pathMissing) {
+                host.onLog(path.isEmpty() ? "the link has no HTTP path" : "HTTP path taken from the server list");
+            }
             host.onLog(link.type + " " + link.address());
             if (link.insecure && pin.isEmpty()) {
                 host.onPhase(VpnState.Phase.CONNECTING, "WAIT");
@@ -78,8 +83,9 @@ public final class V2rayEngine implements VpnEngine {
                 // The core starts whether or not the server answers, so ask through it.
                 String problem = probe(host);
                 if (problem != null && first && !isInterrupted()) {
-                    if (link.pathMissing) problem = context.getString(R.string.error_no_path) + "\n\n" + problem;
-                    return new Result(problem, null);
+                    // A server that answered and hung up; not one that was never reached.
+                    boolean hungUp = problem.contains("EOF") || problem.contains("closed") || problem.contains("reset");
+                    return link.pathMissing && hungUp ? Result.pathNeeded(problem) : new Result(problem, null);
                 }
                 if (problem == null) {
                     first = false;

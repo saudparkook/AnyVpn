@@ -105,8 +105,17 @@ public class V2rayCoreTest {
     }
 
     private long request(String link, String pin) throws Exception {
-        return V2rayCore.delay(context, link.replace("@@", "@127.0.0.1:" + port), pin,
-                "http://127.0.0.1:" + web.getLocalPort() + "/");
+        return request(link, pin, "");
+    }
+
+    private long request(String link, String pin, String path) throws Exception {
+        link = link.replace("@@", "@127.0.0.1:" + port);
+        String url = "http://127.0.0.1:" + web.getLocalPort() + "/";
+        long ms = V2rayCore.delay(context, link, pin, path, url);
+        // What other apps get must work as well.
+        V2rayCore.delay(context, V2rayExport.link(link, "x", path), pin, "", url);
+        V2rayCore.delay(context, V2rayExport.json(link, "x", path), pin, "", url);
+        return ms;
     }
 
     private String pin() throws Exception {
@@ -139,7 +148,7 @@ public class V2rayCoreTest {
         } catch (Exception expected) {
             // That is what the pin is for.
         }
-        VpnEngine.Result r = new V2rayEngine(context, link.replace("@@", "@127.0.0.1:" + port), "").run(new NoHost());
+        VpnEngine.Result r = new V2rayEngine(context, link.replace("@@", "@127.0.0.1:" + port), "", "").run(new NoHost());
         assertEquals("the user is asked first", pin, r.untrustedCertificate);
     }
 
@@ -196,6 +205,20 @@ public class V2rayCoreTest {
         serve("vless", VLESS, "\"network\":\"kcp\",\"finalmask\":{\"udp\":[{\"type\":\"mkcp-legacy\",\"settings\":"
                 + "{\"header\":\"wechat\"}},{\"type\":\"mkcp-legacy\",\"settings\":{\"value\":\"seed\"}}]}");
         assertTrue(request("vless://" + ID + "@@?type=kcp&headerType=wechat-video&seed=seed", "") >= 0);
+    }
+
+    @Test
+    public void linkWithoutThePathTheServerWants() throws Exception {
+        serve("vless", VLESS, "\"network\":\"raw\",\"rawSettings\":{\"header\":{\"type\":\"http\",\"request\":{\"path\":[\"/p\"]}}}");
+        String link = "vless://" + ID + "@@?type=tcp&headerType=http";
+        try {
+            request(link, "");
+            fail("the server insists on its path");
+        } catch (Exception e) {
+            assertTrue(e.getMessage(), e.getMessage().contains("EOF") || e.getMessage().contains("closed")
+                    || e.getMessage().contains("reset"));
+        }
+        assertTrue(request(link, "", "/p") >= 0);
     }
 
     @Test

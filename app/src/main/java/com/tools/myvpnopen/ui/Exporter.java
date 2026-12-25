@@ -1,0 +1,174 @@
+package com.tools.myvpnopen.ui;
+
+import android.content.ClipData;
+import android.content.ClipDescription;
+import android.content.ClipboardManager;
+import android.content.Intent;
+import android.graphics.Bitmap;
+import android.net.Uri;
+import android.os.Build;
+import android.os.PersistableBundle;
+import android.widget.ImageView;
+import android.widget.Toast;
+
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.FileProvider;
+
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import com.google.zxing.BarcodeFormat;
+import com.google.zxing.WriterException;
+import com.journeyapps.barcodescanner.BarcodeEncoder;
+import com.tools.myvpnopen.R;
+import com.tools.myvpnopen.data.Server;
+import com.tools.myvpnopen.data.ServerStore;
+import com.tools.myvpnopen.v2ray.HttpPaths;
+import com.tools.myvpnopen.v2ray.V2rayExport;
+import com.tools.myvpnopen.vpn.VpnProtocol;
+
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
+
+/** Gives servers to other apps. */
+final class Exporter {
+
+    private static final int QR_SIZE = 900;
+
+    private final AppCompatActivity activity;
+    private final HttpPaths paths;
+
+    Exporter(AppCompatActivity activity) {
+        this.activity = activity;
+        paths = new HttpPaths(ServerStore.get(activity).list());
+    }
+
+    /** SSTP has no file or link that another app would read. */
+    static boolean supports(Server s) {
+        return s.protocol != VpnProtocol.SSTP;
+    }
+
+    void show(Server s) {
+        if (s.protocol == VpnProtocol.OPENVPN) {
+            shareFile(s);
+            return;
+        }
+        String link = V2rayExport.link(s.config, s.name, paths.of(s));
+        String json = V2rayExport.json(s.config, s.name, paths.of(s));
+        List<Integer> titles = new ArrayList<>();
+        List<Runnable> actions = new ArrayList<>();
+        if (link != null) {
+            titles.add(R.string.export_copy_link);
+            actions.add(() -> copy(link));
+            titles.add(R.string.export_qr);
+            actions.add(() -> showQr(s.name, link));
+            titles.add(R.string.export_share_link);
+            actions.add(() -> share(link));
+        }
+        if (json != null) {
+            titles.add(R.string.export_copy_json);
+            actions.add(() -> copy(json));
+        }
+        choose(activity.getString(R.string.export_title, s.name), titles, actions);
+    }
+
+    /** Several V2Ray servers as links, one per line: other apps read them all at once. */
+    void show(List<Server> servers) {
+        StringBuilder links = new StringBuilder();
+        int count = 0;
+        for (Server s : servers) {
+            String link = s.protocol == VpnProtocol.V2RAY ? V2rayExport.link(s.config, s.name, paths.of(s)) : null;
+            if (link == null) continue;
+            links.append(link).append('\n');
+            count++;
+        }
+        if (count == 0) {
+            Dialogs.message(activity, activity.getString(R.string.export_none));
+            return;
+        }
+        String title = activity.getString(R.string.export_many, count);
+        if (count < servers.size()) title += "\n" + activity.getString(R.string.export_skipped, servers.size() - count);
+        List<Integer> titles = new ArrayList<>();
+        List<Runnable> actions = new ArrayList<>();
+        titles.add(R.string.export_copy_links);
+        actions.add(() -> copy(links.toString()));
+        titles.add(R.string.export_share_links);
+        actions.add(() -> share(links.toString()));
+        choose(title, titles, actions);
+    }
+
+    private void choose(String title, List<Integer> titles, List<Runnable> actions) {
+        if (actions.isEmpty()) {
+            Dialogs.message(activity, activity.getString(R.string.export_none));
+            return;
+        }
+        String[] items = new String[titles.size()];
+        for (int i = 0; i < items.length; i++) items[i] = activity.getString(titles.get(i));
+        new MaterialAlertDialogBuilder(activity)
+                .setTitle(title)
+                .setItems(items, (d, i) -> actions.get(i).run())
+                .setNegativeButton(R.string.cancel, null)
+                .show();
+    }
+
+    private void copy(String text) {
+        ClipData clip = ClipData.newPlainText("config", text);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            // The preview of the system must not show the key.
+            PersistableBundle extras = new PersistableBundle();
+            extras.putBoolean(ClipDescription.EXTRA_IS_SENSITIVE, true);
+            clip.getDescription().setExtras(extras);
+        }
+        activity.getSystemService(ClipboardManager.class).setPrimaryClip(clip);
+        Toast.makeText(activity, R.string.export_copied, Toast.LENGTH_SHORT).show();
+    }
+
+    private void share(String text) {
+        send(new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text));
+    }
+
+    private void send(Intent intent) {
+        activity.startActivity(Intent.createChooser(intent, activity.getString(R.string.export)));
+    }
+
+    private void showQr(String name, String link) {
+        Bitmap qr;
+        try {
+            qr = new BarcodeEncoder().encodeBitmap(link, BarcodeFormat.QR_CODE, QR_SIZE, QR_SIZE);
+        } catch (WriterException e) {
+            Dialogs.message(activity, activity.getString(R.string.export_qr_large));
+            return;
+        }
+        ImageView image = new ImageView(activity);
+        image.setImageBitmap(qr);
+        image.setAdjustViewBounds(true);
+        image.setContentDescription(activity.getString(R.string.export_qr));
+        int pad = Math.round(24 * activity.getResources().getDisplayMetrics().density);
+        image.setPadding(pad, pad / 2, pad, 0);
+        new MaterialAlertDialogBuilder(activity).setTitle(name).setView(image)
+                .setPositiveButton(R.string.close, null).show();
+    }
+
+    private void shareFile(Server s) {
+        File folder = new File(activity.getCacheDir(), "export");
+        // Copies of earlier exports hold keys too.
+        File[] old = folder.listFiles();
+        if (old != null) for (File f : old) f.delete();
+        String name = s.name.replaceAll("[\\\\/:*?\"<>|\\p{Cntrl}]", "_").trim();
+        File file = new File(folder, (name.isEmpty() ? "server" : name) + ".ovpn");
+        folder.mkdirs();
+        try (FileOutputStream out = new FileOutputStream(file)) {
+            out.write(s.config.getBytes(StandardCharsets.UTF_8));
+        } catch (IOException e) {
+            Dialogs.message(activity, activity.getString(R.string.error_save, e.getMessage()));
+            return;
+        }
+        Uri uri = FileProvider.getUriForFile(activity, activity.getPackageName() + ".export", file);
+        Intent intent = new Intent(Intent.ACTION_SEND).setType("application/x-openvpn-profile")
+                .putExtra(Intent.EXTRA_STREAM, uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        intent.setClipData(ClipData.newRawUri(null, uri));
+        send(intent);
+    }
+}

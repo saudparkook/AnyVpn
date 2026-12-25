@@ -88,4 +88,58 @@ final class OldFormat {
                 .put("settings", new JSONObject().put("value", seed)));
         return new JSONObject().put("udp", masks);
     }
+
+    /** What {@link #kcpMask} was made from, or null when the masks are something else. */
+    static String[] kcpHeaderAndSeed(JSONObject stream) throws JSONException {
+        JSONObject masks = stream.optJSONObject("finalmask");
+        JSONArray udp = masks == null ? null : masks.optJSONArray("udp");
+        if (udp == null || masks.length() != 1) return null;
+        String[] found = {"", ""};
+        for (int i = 0; i < udp.length(); i++) {
+            JSONObject m = udp.getJSONObject(i);
+            JSONObject s = m.optJSONObject("settings");
+            if (!m.optString("type").equals("mkcp-legacy") || s == null) return null;
+            if (!s.optString("header").isEmpty()) found[0] = s.getString("header");
+            else found[1] = s.optString("value");
+        }
+        if (found[0].equals("wechat")) found[0] = "wechat-video";
+        return found;
+    }
+
+    /** The reverse of {@link #update}, for apps with an older core. */
+    static void restore(JSONObject outbound) throws JSONException {
+        JSONObject s = outbound.getJSONObject("settings");
+        String protocol = outbound.getString("protocol");
+        JSONObject server = new JSONObject();
+        JSONObject user = new JSONObject();
+        JSONArray names = s.names();
+        boolean login = protocol.equals("vless") || protocol.equals("vmess") || protocol.equals("socks");
+        for (int i = 0; names != null && i < names.length(); i++) {
+            String n = names.getString(i);
+            (login && !n.equals("address") && !n.equals("port") ? user : server).put(n, s.get(n));
+        }
+        if (user.length() > 0) server.put("users", new JSONArray().put(user));
+        switch (protocol) {
+            case "vless":
+            case "vmess":
+                outbound.put("settings", new JSONObject().put("vnext", new JSONArray().put(server)));
+                break;
+            case "trojan":
+            case "shadowsocks":
+            case "socks":
+                outbound.put("settings", new JSONObject().put("servers", new JSONArray().put(server)));
+                break;
+            default:
+        }
+        JSONObject stream = outbound.optJSONObject("streamSettings");
+        if (stream == null) return;
+        if (stream.optString("network").equals("raw")) stream.put("network", "tcp");
+        if (stream.has("rawSettings")) stream.put("tcpSettings", stream.remove("rawSettings"));
+        String[] kcp = stream.optString("network").equals("kcp") ? kcpHeaderAndSeed(stream) : null;
+        if (kcp != null) {
+            stream.remove("finalmask");
+            stream.put("kcpSettings", new JSONObject().put("seed", kcp[1])
+                    .put("header", new JSONObject().put("type", kcp[0].isEmpty() ? "none" : kcp[0])));
+        }
+    }
 }

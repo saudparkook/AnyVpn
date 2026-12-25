@@ -37,13 +37,13 @@ public final class V2rayCore {
     }
 
     /** Milliseconds for one request through the server, without a VPN. Blocks. */
-    public static long delay(Context context, String config, String pin) throws Exception {
-        return delay(context, config, pin, PROBE_URL);
+    public static long delay(Context context, String config, String pin, String path) throws Exception {
+        return delay(context, config, pin, path, PROBE_URL);
     }
 
-    static long delay(Context context, String config, String pin, String url) throws Exception {
+    static long delay(Context context, String config, String pin, String path, String url) throws Exception {
         init(context);
-        V2rayLink link = V2rayLink.parse(config);
+        V2rayLink link = V2rayLink.parse(config).withPath(path);
         if (link.insecure && pin.isEmpty()) throw new IOException("the certificate is not confirmed");
         return Libv2ray.measureOutboundDelay(V2rayConfig.build(link, pin), url);
     }

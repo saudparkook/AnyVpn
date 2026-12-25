@@ -23,6 +23,8 @@ public final class Server {
     public String pin = "";
     /** Address of the subscription that listed this server, or empty. */
     public String source = "";
+    /** HTTP path the user typed for a V2Ray link that came without one, or empty. */
+    public String path = "";
 
     public Server(VpnProtocol protocol) {
         this(UUID.randomUUID().toString(), protocol);
@@ -44,6 +46,7 @@ public final class Server {
         s.legacy = legacy;
         s.pin = pin;
         s.source = source;
+        s.path = path;
         return s;
     }
 }
