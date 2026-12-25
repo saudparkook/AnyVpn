@@ -22,6 +22,7 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.util.Arrays;
 
 @RunWith(AndroidJUnit4.class)
 public class ServerStoreTest {
@@ -74,6 +75,36 @@ public class ServerStoreTest {
 
         again.remove(b.id);
         assertEquals("falls back to what is left", a.id, again.selected().id);
+        assertEquals(1, open().list().size());
+    }
+
+    private static Server listed(String name, String config) {
+        Server s = new Server(VpnProtocol.V2RAY);
+        s.name = name;
+        s.config = config;
+        return s;
+    }
+
+    @Test
+    public void aSubscriptionIsReplacedInPlace() throws Exception {
+        String url = "https://example.com/sub";
+        ServerStore store = open();
+        store.replaceSource(url, Arrays.asList(listed("A", "a"), listed("B", "b")));
+        store.put(listed("own", "b"));
+        Server b = store.list().get(1);
+        b.pin = "AA";
+        store.put(b);
+        store.select(b.id);
+
+        store.replaceSource(url, Arrays.asList(listed("C", "c"), listed("B2", "b")));
+        StringBuilder names = new StringBuilder();
+        for (Server s : open().list()) names.append(s.name).append(' ');
+        assertEquals("C B2 own ", names.toString());
+        assertEquals("still the same server", b.id, open().selected().id);
+        assertEquals("AA", open().selected().pin);
+
+        store.removeSource(url);
+        assertEquals("own", open().selected().name);
         assertEquals(1, open().list().size());
     }
 

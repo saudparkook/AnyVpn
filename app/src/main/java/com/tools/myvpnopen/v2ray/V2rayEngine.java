@@ -159,7 +159,8 @@ public final class V2rayEngine implements VpnEngine {
                 wait(1000);
                 c = core;
             }
-            if (c != null) count(c.queryAllOutboundTrafficStats());
+            if (c == null || !c.getIsRunning()) return;
+            count(c.queryAllOutboundTrafficStats());
         }
     }
 
@@ -179,7 +180,11 @@ public final class V2rayEngine implements VpnEngine {
             c = core;
             core = null;
         }
-        if (c == null) return;
+        if (c != null) stop(c);
+    }
+
+    /** Returns when the core has let go of the tunnel; harmless when it already has. */
+    private static void stop(CoreController c) {
         try {
             c.stopLoop();
         } catch (Exception ignored) {
@@ -195,9 +200,13 @@ public final class V2rayEngine implements VpnEngine {
         return stopRequested || noNetwork || restart;
     }
 
-    /** Ends a running probe too; off the main thread, as it can take a moment. */
-    private void interrupt() {
-        new Thread(this::stopCore, "xray-stop").start();
+    /**
+     * Ends a running probe too; off the main thread, as it can take a moment.
+     * Stops only the core of this moment, never one that run() starts afterwards.
+     */
+    private synchronized void interrupt() {
+        CoreController c = core;
+        if (c != null) new Thread(() -> stop(c), "xray-stop").start();
     }
 
     @Override
