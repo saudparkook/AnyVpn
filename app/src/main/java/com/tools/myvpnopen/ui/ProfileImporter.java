@@ -17,6 +17,7 @@ import com.tools.myvpnopen.R;
 import com.tools.myvpnopen.data.Download;
 import com.tools.myvpnopen.data.Server;
 import com.tools.myvpnopen.data.ServerStore;
+import com.tools.myvpnopen.hermit.HermitBox;
 import com.tools.myvpnopen.openvpn.ProfileInfo;
 import com.tools.myvpnopen.openvpn.ProfileInliner;
 import com.tools.myvpnopen.vpn.VpnProtocol;
@@ -80,6 +81,10 @@ final class ProfileImporter {
 
     /** Accepts the web address of a profile, or the profile itself. */
     void add(String text) {
+        if (HermitBox.isHermit(text)) {
+            HermitActivity.open(activity, text);
+            return;
+        }
         String address = text.trim();
         // The links of OpenVPN Connect.
         if (address.regionMatches(true, 0, IMPORT_LINK, 0, IMPORT_LINK.length())) {
@@ -125,6 +130,10 @@ final class ProfileImporter {
     }
 
     private void open(String name, String text) {
+        if (HermitBox.isHermit(text)) {
+            HermitActivity.open(activity, text);
+            return;
+        }
         if (WgConfig.isConfig(text)) {
             addWireGuard(name, text);
             return;

@@ -35,7 +35,7 @@ public final class HttpPaths {
     /** The path to use for a link without one; empty when it needs none or none is known. */
     public synchronized String of(Server server) {
         if (!server.path.isEmpty()) return server.path;
-        if (server.protocol != VpnProtocol.V2RAY) return "";
+        if (server.protocol != VpnProtocol.V2RAY || server.hermit != null) return "";
         V2rayLink link = parse(server);
         if (link == null || !link.pathMissing) return "";
         if (known == null) collect();
@@ -54,6 +54,8 @@ public final class HttpPaths {
     private void collect() {
         known = new ArrayList<>();
         for (Server s : servers) {
+            // Its path is a secret; what is found here can be exported.
+            if (s.hermit != null) continue;
             V2rayLink l = parse(s);
             if (l == null) continue;
             String path = l.pathMissing ? s.path : headerPath(l);

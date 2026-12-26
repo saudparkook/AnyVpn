@@ -54,3 +54,14 @@ target_link_options(ovpn PRIVATE
         # Required by Android 15+ devices with 16 KB memory pages.
         -Wl,-z,max-page-size=16384)
 target_link_libraries(ovpn PRIVATE ssl_static crypto_static log)
+
+
+# The secret of hermit configurations; app/build.gradle.kts makes the file when it is missing.
+set(HERMIT_FILE ${CMAKE_CURRENT_SOURCE_DIR}/../../../../hermit.properties)
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${HERMIT_FILE})
+file(STRINGS ${HERMIT_FILE} HERMIT_LINE REGEX "^hermit\\.key=[0-9a-f]+$")
+string(REPLACE "hermit.key=" "" HERMIT_KEY "${HERMIT_LINE}")
+add_library(hermit SHARED hermit_key.cpp)
+target_compile_definitions(hermit PRIVATE HERMIT_KEY="${HERMIT_KEY}")
+target_compile_options(hermit PRIVATE -fvisibility=hidden -g0)
+target_link_options(hermit PRIVATE -Wl,-z,max-page-size=16384)

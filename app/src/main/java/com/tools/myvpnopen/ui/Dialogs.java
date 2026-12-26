@@ -1,6 +1,9 @@
 package com.tools.myvpnopen.ui;
 
+import android.content.ActivityNotFoundException;
 import android.content.Context;
+import android.content.Intent;
+import android.net.Uri;
 import android.text.InputType;
 import android.view.View;
 import android.widget.EditText;
@@ -18,6 +21,14 @@ final class Dialogs {
 
     static void message(Context c, String text) {
         new MaterialAlertDialogBuilder(c).setMessage(text).setPositiveButton(R.string.ok, null).show();
+    }
+
+    static void browse(Context c, String link) {
+        try {
+            c.startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(link)).addCategory(Intent.CATEGORY_BROWSABLE));
+        } catch (ActivityNotFoundException e) {
+            message(c, link);
+        }
     }
 
     static void ask(Context c, String question, boolean echo, Consumer<String> onAnswer) {

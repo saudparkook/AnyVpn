@@ -4,6 +4,7 @@ import android.Manifest;
 import android.content.Intent;
 import android.net.VpnService;
 import android.os.Build;
+import android.os.SystemClock;
 import android.view.View;
 import android.widget.CompoundButton;
 import android.widget.EditText;
@@ -38,6 +39,9 @@ final class Connector {
     private Credentials pending;
     /** Of the last attempt: a dynamic challenge belongs to them. */
     private Credentials last;
+    /** The page of a hermit configuration opens once for each time the user connects. */
+    private static boolean linkDue;
+    private static final long LINK_DELAY_MS = 30_000;
 
     /** Must be created in onCreate(), as it registers for activity results. */
     Connector(AppCompatActivity activity) {
@@ -59,28 +63,39 @@ final class Connector {
 
     /** Connects to the selected server, or reconnects when a session is running. */
     void connect() {
-        Settings settings = new Settings(activity);
-        if (settings.splitMode() == SplitTunnel.Mode.ONLY_SELECTED
-                && settings.splitApps(SplitTunnel.Mode.ONLY_SELECTED).isEmpty()) {
-            message(R.string.error_no_apps);
-            return;
-        }
         Server server = store.selected();
         if (server == null) {
             message(R.string.servers_empty);
+            return;
+        }
+        if (server.hermit != null && server.hermit.unreadable) {
+            message(R.string.hermit_lost);
+            return;
+        }
+        Settings settings = new Settings(activity);
+        boolean fixed = server.hermit != null && server.hermit.splitMode != null;
+        if (!fixed && settings.splitMode() == SplitTunnel.Mode.ONLY_SELECTED
+                && settings.splitApps(SplitTunnel.Mode.ONLY_SELECTED).isEmpty()) {
+            message(R.string.error_no_apps);
             return;
         }
         ProfileInfo info = null;
         if (server.protocol == VpnProtocol.OPENVPN) {
             info = ProfileInfo.parse(server.config, server.legacy);
             if (info.error != null) {
-                Dialogs.message(activity, activity.getString(R.string.error_profile, info.error));
+                Dialogs.message(activity, server.hermit != null ? activity.getString(R.string.hermit_failed)
+                        : activity.getString(R.string.error_profile, info.error));
                 return;
             }
             if (!info.lockedUser.isEmpty()) server.user = info.lockedUser;
         }
         boolean login = info == null ? server.protocol == VpnProtocol.SSTP : info.needsCredentials;
         boolean key = info != null && info.needsKeyPassword;
+        if (server.hermit != null) {
+            // Ask only for what is missing: the form can show the password it holds.
+            login &= server.user.isEmpty() || server.password.isEmpty();
+            key &= server.keyPassword.isEmpty();
+        }
         if (login && (server.user.isEmpty() || server.password.isEmpty()) || key && server.keyPassword.isEmpty()) {
             askCredentials(server, info, login, key);
         } else {
@@ -155,6 +170,7 @@ final class Connector {
 
     private void start() {
         // Null after a rotation during the consent dialog: the service uses what was saved.
+        linkDue = true;
         TunnelVpnService.connect(activity, pending);
         pending = null;
     }
@@ -162,10 +178,12 @@ final class Connector {
     // ---- how a session ended ----
 
     void onState(VpnState s) {
+        if (s.phase == VpnState.Phase.CONNECTED) openLink(s);
         if (s.phase != VpnState.Phase.IDLE) return;
         VpnEngine.Result r = s.result;
         if (r.untrustedCertificate == null && r.challengeCookie == null && r.error == null) return;
         VpnState.clearResult();
+        linkDue = false;
         Server server = store.find(VpnState.serverId());
         if (r.untrustedCertificate != null) {
             if (server != null) confirmCertificate(server, r.untrustedCertificate);
@@ -173,6 +191,21 @@ final class Connector {
             if (server != null) answerChallenge(server, r.challengeCookie);
         } else if (r.pathNeeded && server != null) {
             askPath(server);
+        } else if (r.error.startsWith("AUTH_FAILED") && server != null && server.hermit != null) {
+            if (!server.hermit.ownLogin) {
+                message(R.string.hermit_auth);
+                return;
+            }
+            server.password = "";
+            save(server);
+            new MaterialAlertDialogBuilder(activity)
+                    .setMessage(R.string.error_auth)
+                    .setPositiveButton(R.string.reconnect, (d, w) -> {
+                        store.select(server.id);
+                        connect();
+                    })
+                    .setNegativeButton(R.string.close, null)
+                    .show();
         } else if (r.error.startsWith("AUTH_FAILED") && server != null) {
             new MaterialAlertDialogBuilder(activity)
                     .setMessage(activity.getString(R.string.error_auth) + "\n\n" + r.error)
@@ -183,6 +216,15 @@ final class Connector {
         } else {
             Dialogs.message(activity, r.error);
         }
+    }
+
+    /** Only after the user connected, and not when the app is opened again much later. */
+    private void openLink(VpnState s) {
+        if (!linkDue) return;
+        linkDue = false;
+        Server server = store.find(VpnState.serverId());
+        if (server == null || server.hermit == null || !server.hermit.openLink) return;
+        if (SystemClock.elapsedRealtime() - s.since < LINK_DELAY_MS) Dialogs.browse(activity, server.hermit.link);
     }
 
     /** Neither the link nor another server of the same service told the path. */

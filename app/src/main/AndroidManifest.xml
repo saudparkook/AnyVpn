@@ -19,11 +19,13 @@
     </queries>
 
     <application
+        android:name=".RahbanApp"
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
+        android:localeConfig="@xml/locales_config"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.MyVpnOpen">
@@ -70,11 +72,44 @@
             </intent-filter>
         </activity>
         <activity
+            android:name=".ui.HermitBuilderActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+        <!-- Opens hermit files and links from messengers; nothing is added before the user agrees. -->
+        <activity
+            android:name=".ui.HermitActivity"
+            android:exported="true"
+            android:label="@string/hermit_title">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="hermit" />
+            </intent-filter>
+            <!-- Most messengers do not tell the name of a file, only that its type is unknown. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="content" android:mimeType="application/octet-stream" />
+            </intent-filter>
+        </activity>
+        <activity
             android:name=".ui.LogActivity"
             android:exported="false" />
         <activity
             android:name=".ui.AboutActivity"
             android:exported="false" />
+
+        <!-- Lets AppCompat remember the language below Android 13. -->
+        <service
+            android:name="androidx.appcompat.app.AppLocalesMetadataHolderService"
+            android:enabled="false"
+            android:exported="false">
+            <meta-data
+                android:name="autoStoreLocales"
+                android:value="true" />
+        </service>
 
         <service
             android:name=".wireguard.WgCoreService"

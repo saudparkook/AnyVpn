@@ -1,5 +1,6 @@
 package com.tools.myvpnopen.data;
 
+import com.tools.myvpnopen.hermit.HermitRules;
 import com.tools.myvpnopen.vpn.VpnProtocol;
 
 import java.util.UUID;
@@ -26,6 +27,13 @@ public final class Server {
     /** HTTP path the user typed for a V2Ray link that came without one, or empty. */
     public String path = "";
 
+    /** Not null for a hermit configuration: nothing of it may be shown, changed or exported. */
+    public HermitRules hermit;
+    /** Hermit: the latest time this phone has shown, against turning the clock back. */
+    public long seen;
+    /** Hermit: what could not be read, kept as it is. */
+    String sealed = "";
+
     public Server(VpnProtocol protocol) {
         this(UUID.randomUUID().toString(), protocol);
     }
@@ -47,6 +55,9 @@ public final class Server {
         s.pin = pin;
         s.source = source;
         s.path = path;
+        s.hermit = hermit;
+        s.seen = seen;
+        s.sealed = sealed;
         return s;
     }
 }

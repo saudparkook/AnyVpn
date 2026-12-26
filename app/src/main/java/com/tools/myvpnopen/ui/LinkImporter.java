@@ -15,6 +15,7 @@ import com.tools.myvpnopen.data.Download;
 import com.tools.myvpnopen.data.Server;
 import com.tools.myvpnopen.data.ServerStore;
 import com.tools.myvpnopen.v2ray.Subscription;
+import com.tools.myvpnopen.hermit.HermitBox;
 import com.tools.myvpnopen.v2ray.V2rayConfig;
 import com.tools.myvpnopen.vpn.VpnProtocol;
 import com.tools.myvpnopen.wireguard.WgConfig;
@@ -76,6 +77,11 @@ final class LinkImporter {
 
     /** Accepts links, JSON, or the address of a subscription. */
     void add(String text) {
+        if (HermitBox.isHermit(text)) {
+            HermitActivity.open(activity, text);
+            onAdded.run();
+            return;
+        }
         if (Download.isAddress(text)) {
             subscribe(text.trim());
             return;

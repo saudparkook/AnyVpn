@@ -1,6 +1,8 @@
 package com.tools.myvpnopen.ui;
 
+import android.content.Intent;
 import android.os.Bundle;
+import android.view.MenuItem;
 
 import androidx.activity.EdgeToEdge;
 import androidx.activity.OnBackPressedCallback;
@@ -11,10 +13,14 @@ import androidx.fragment.app.Fragment;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.google.android.material.snackbar.Snackbar;
 import com.tools.myvpnopen.R;
+import com.tools.myvpnopen.data.Server;
+import com.tools.myvpnopen.data.ServerStore;
 import com.tools.myvpnopen.vpn.VpnState;
 
 /** Holds the four sections of the app. */
 public class MainActivity extends AppCompatActivity {
+
+    static final String EXTRA_HOME = "home";
 
     private BottomNavigationView navigation;
     private OnBackPressedCallback toHome;
@@ -48,7 +54,18 @@ public class MainActivity extends AppCompatActivity {
         navigation.setOnItemReselectedListener(item -> {
         });
         if (saved == null) show(R.id.nav_home);
-        VpnState.live().observe(this, connector::onState);
+        VpnState.live().observe(this, s -> {
+            showSplit();
+            connector.onState(s);
+        });
+        ServerStore.get(this).changes().observe(this, n -> showSplit());
+    }
+
+    /** A hermit configuration was added: show it. */
+    @Override
+    protected void onNewIntent(@NonNull Intent intent) {
+        super.onNewIntent(intent);
+        if (intent.getBooleanExtra(EXTRA_HOME, false)) open(R.id.nav_home);
     }
 
     @Override
@@ -71,6 +88,23 @@ public class MainActivity extends AppCompatActivity {
                 .setCustomAnimations(android.R.anim.fade_in, android.R.anim.fade_out)
                 .replace(R.id.content, f).commit();
         toHome.setEnabled(section != R.id.nav_home);
+    }
+
+    /** The configuration in use, or the one that would be used. */
+    Server current() {
+        ServerStore store = ServerStore.get(this);
+        Server s = VpnState.current().phase == VpnState.Phase.IDLE ? null : store.find(VpnState.serverId());
+        return s == null ? store.selected() : s;
+    }
+
+    /** There is no split tunnelling page while a hermit configuration has decided it. */
+    private void showSplit() {
+        Server s = current();
+        boolean fixed = s != null && s.hermit != null && s.hermit.splitMode != null;
+        MenuItem item = navigation.getMenu().findItem(R.id.nav_split);
+        if (item.isVisible() != fixed) return;
+        if (fixed && navigation.getSelectedItemId() == R.id.nav_split) open(R.id.nav_home);
+        item.setVisible(!fixed);
     }
 
     void open(int section) {

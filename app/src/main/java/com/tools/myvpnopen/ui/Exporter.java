@@ -3,6 +3,7 @@ package com.tools.myvpnopen.ui;
 import android.content.ClipData;
 import android.content.ClipDescription;
 import android.content.ClipboardManager;
+import android.content.Context;
 import android.content.Intent;
 import android.graphics.Bitmap;
 import android.net.Uri;
@@ -49,10 +50,11 @@ final class Exporter {
 
     /** SSTP has no file or link that another app would read. */
     static boolean supports(Server s) {
-        return s.protocol != VpnProtocol.SSTP;
+        return s.protocol != VpnProtocol.SSTP && s.hermit == null;
     }
 
     void show(Server s) {
+        if (s.hermit != null) return;
         if (s.protocol == VpnProtocol.OPENVPN) {
             shareFile(s);
             return;
@@ -88,7 +90,7 @@ final class Exporter {
         StringBuilder links = new StringBuilder();
         int count = 0;
         for (Server s : servers) {
-            String link = s.protocol == VpnProtocol.V2RAY ? V2rayExport.link(s.config, s.name, paths.of(s))
+            String link = s.hermit != null ? null : s.protocol == VpnProtocol.V2RAY ? V2rayExport.link(s.config, s.name, paths.of(s))
                     : s.protocol == VpnProtocol.WIREGUARD ? WgConfig.toLink(s.config, s.name) : null;
             if (link == null) continue;
             links.append(link).append('\n');
@@ -124,6 +126,10 @@ final class Exporter {
     }
 
     private void copy(String text) {
+        copy(activity, text, R.string.export_copied);
+    }
+
+    static void copy(Context activity, String text, int done) {
         ClipData clip = ClipData.newPlainText("config", text);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             // The preview of the system must not show the key.
@@ -132,7 +138,7 @@ final class Exporter {
             clip.getDescription().setExtras(extras);
         }
         activity.getSystemService(ClipboardManager.class).setPrimaryClip(clip);
-        Toast.makeText(activity, R.string.export_copied, Toast.LENGTH_SHORT).show();
+        Toast.makeText(activity, done, Toast.LENGTH_SHORT).show();
     }
 
     private void share(String text) {
@@ -162,21 +168,31 @@ final class Exporter {
     }
 
     private void shareFile(Server s) {
+        boolean openVpn = s.protocol == VpnProtocol.OPENVPN;
+        shareFile(s.name, openVpn ? ".ovpn" : ".conf",
+                openVpn ? "application/x-openvpn-profile" : "application/octet-stream", s.config);
+    }
+
+    static String fileName(String name, String end) {
+        String clean = name.replaceAll("[\\\\/:*?\"<>|\\p{Cntrl}]", "_").trim();
+        return (clean.isEmpty() ? "server" : clean) + end;
+    }
+
+    void shareFile(String name, String end, String type, String text) {
         File folder = new File(activity.getCacheDir(), "export");
         // Copies of earlier exports hold keys too.
         File[] old = folder.listFiles();
         if (old != null) for (File f : old) f.delete();
-        String name = s.name.replaceAll("[\\\\/:*?\"<>|\\p{Cntrl}]", "_").trim();
-        File file = new File(folder, (name.isEmpty() ? "server" : name) + (s.protocol == VpnProtocol.OPENVPN ? ".ovpn" : ".conf"));
+        File file = new File(folder, fileName(name, end));
         folder.mkdirs();
         try (FileOutputStream out = new FileOutputStream(file)) {
-            out.write(s.config.getBytes(StandardCharsets.UTF_8));
+            out.write(text.getBytes(StandardCharsets.UTF_8));
         } catch (IOException e) {
             Dialogs.message(activity, activity.getString(R.string.error_save, e.getMessage()));
             return;
         }
         Uri uri = FileProvider.getUriForFile(activity, activity.getPackageName() + ".export", file);
-        Intent intent = new Intent(Intent.ACTION_SEND).setType(s.protocol == VpnProtocol.OPENVPN ? "application/x-openvpn-profile" : "application/octet-stream")
+        Intent intent = new Intent(Intent.ACTION_SEND).setType(type)
                 .putExtra(Intent.EXTRA_STREAM, uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
         intent.setClipData(ClipData.newRawUri(null, uri));
         send(intent);

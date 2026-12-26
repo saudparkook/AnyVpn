@@ -1,0 +1,246 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto" android:id="@+id/root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:layoutDirection="locale"
+    android:orientation="vertical">
+    <com.google.android.material.appbar.MaterialToolbar android:id="@+id/toolbar"
+        android:layout_width="match_parent"
+        android:layout_height="?attr/actionBarSize"
+        app:navigationContentDescription="@string/back"
+        app:navigationIcon="@drawable/ic_back"
+        app:title="@string/hermit_make" />
+    <com.google.android.material.progressindicator.LinearProgressIndicator android:id="@+id/busy"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:indeterminate="true"
+        android:visibility="invisible" />
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true"
+        android:clipToPadding="false">
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="20dp">
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="0dp"
+                android:textAlignment="viewStart"
+                android:textAppearance="?attr/textAppearanceBodyMedium"
+                android:text="@string/hermit_make_intro"
+                android:textColor="?attr/colorOnSurfaceVariant" />
+            <com.google.android.material.textfield.TextInputLayout android:id="@+id/name_box"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                style="?attr/textInputOutlinedStyle"
+                android:layout_marginTop="16dp"
+                android:hint="@string/hermit_name">
+                <com.google.android.material.textfield.TextInputEditText android:id="@+id/name"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:importantForAutofill="no"
+                    android:inputType="text"
+                    android:maxLength="60" />
+            </com.google.android.material.textfield.TextInputLayout>
+            <LinearLayout android:id="@+id/login_box"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+                <com.google.android.material.materialswitch.MaterialSwitch android:id="@+id/own_login"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/hermit_own_login"
+                    android:minHeight="48dp"
+                    android:layout_marginTop="8dp" />
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="0dp"
+                    android:textAlignment="viewStart"
+                    android:textAppearance="?attr/textAppearanceBodySmall"
+                    android:text="@string/hermit_own_login_hint"
+                    android:textColor="?attr/colorOnSurfaceVariant" />
+            </LinearLayout>
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="28dp"
+                android:textAlignment="viewStart"
+                android:textAppearance="?attr/textAppearanceTitleMedium"
+                android:text="@string/hermit_section_apps" />
+            <RadioGroup android:id="@+id/split"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:checkedButton="@+id/split_free">
+                <com.google.android.material.radiobutton.MaterialRadioButton android:id="@+id/split_free"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/hermit_split_free"
+                    android:minHeight="48dp" />
+                <com.google.android.material.radiobutton.MaterialRadioButton android:id="@+id/split_all"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/split_all"
+                    android:minHeight="48dp" />
+                <com.google.android.material.radiobutton.MaterialRadioButton android:id="@+id/split_only"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/split_only"
+                    android:minHeight="48dp" />
+                <com.google.android.material.radiobutton.MaterialRadioButton android:id="@+id/split_except"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/split_except"
+                    android:minHeight="48dp" />
+            </RadioGroup>
+            <com.google.android.material.button.MaterialButton android:id="@+id/pick_apps"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                style="?attr/materialButtonOutlinedStyle" />
+            <TextView android:id="@+id/app_names"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:textAlignment="viewStart"
+                android:textAppearance="?attr/textAppearanceBodySmall"
+                android:textColor="?attr/colorOnSurfaceVariant" />
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="28dp"
+                android:textAlignment="viewStart"
+                android:textAppearance="?attr/textAppearanceTitleMedium"
+                android:text="@string/hermit_section_notice" />
+            <com.google.android.material.textfield.TextInputLayout android:id="@+id/notice_box"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                style="?attr/textInputOutlinedStyle"
+                android:layout_marginTop="12dp"
+                android:hint="@string/hermit_notice">
+                <com.google.android.material.textfield.TextInputEditText android:id="@+id/notice"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:importantForAutofill="no"
+                    android:gravity="top"
+                    android:inputType="textMultiLine|textCapSentences"
+                    android:maxLines="6"
+                    android:minLines="2"
+                    android:maxLength="1000" />
+            </com.google.android.material.textfield.TextInputLayout>
+            <ImageView android:id="@+id/image"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:adjustViewBounds="true"
+                android:maxHeight="220dp"
+                android:visibility="gone"
+                android:contentDescription="@string/hermit_image" />
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:gravity="center_vertical">
+                <com.google.android.material.button.MaterialButton android:id="@+id/image_pick"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    style="?attr/materialButtonOutlinedStyle"
+                    android:text="@string/hermit_image_pick"
+                    android:layout_weight="1" />
+                <com.google.android.material.button.MaterialButton android:id="@+id/image_remove"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    style="?attr/borderlessButtonStyle"
+                    android:text="@string/hermit_remove"
+                    android:visibility="gone" />
+            </LinearLayout>
+            <com.google.android.material.textfield.TextInputLayout android:id="@+id/link_box"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                style="?attr/textInputOutlinedStyle"
+                android:layout_marginTop="12dp"
+                android:hint="@string/hermit_link">
+                <com.google.android.material.textfield.TextInputEditText android:id="@+id/link"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:importantForAutofill="no"
+                    android:inputType="textUri"
+                    android:textDirection="ltr"
+                    android:maxLength="2000" />
+            </com.google.android.material.textfield.TextInputLayout>
+            <com.google.android.material.materialswitch.MaterialSwitch android:id="@+id/open_link"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/hermit_open_link"
+                android:minHeight="48dp"
+                android:layout_marginTop="8dp" />
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="28dp"
+                android:textAlignment="viewStart"
+                android:textAppearance="?attr/textAppearanceTitleMedium"
+                android:text="@string/hermit_section_locks" />
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:gravity="center_vertical">
+                <com.google.android.material.button.MaterialButton android:id="@+id/expiry"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    style="?attr/materialButtonOutlinedStyle"
+                    android:layout_weight="1" />
+                <com.google.android.material.button.MaterialButton android:id="@+id/expiry_remove"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    style="?attr/borderlessButtonStyle"
+                    android:text="@string/hermit_remove"
+                    android:visibility="gone" />
+            </LinearLayout>
+            <com.google.android.material.textfield.TextInputLayout android:id="@+id/password_box"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                style="?attr/textInputOutlinedStyle"
+                android:layout_marginTop="12dp"
+                android:hint="@string/hermit_password"
+                app:helperText="@string/hermit_password_hint">
+                <com.google.android.material.textfield.TextInputEditText android:id="@+id/password"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:importantForAutofill="no"
+                    android:inputType="textVisiblePassword"
+                    android:textDirection="ltr"
+                    android:maxLength="200" />
+            </com.google.android.material.textfield.TextInputLayout>
+            <com.google.android.material.textfield.TextInputLayout android:id="@+id/phone_box"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                style="?attr/textInputOutlinedStyle"
+                android:layout_marginTop="12dp"
+                android:hint="@string/hermit_phone"
+                app:helperText="@string/hermit_phone_hint">
+                <com.google.android.material.textfield.TextInputEditText android:id="@+id/phone"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:importantForAutofill="no"
+                    android:inputType="textVisiblePassword"
+                    android:textDirection="ltr" />
+            </com.google.android.material.textfield.TextInputLayout>
+        </LinearLayout>
+    </ScrollView>
+    <com.google.android.material.button.MaterialButton android:id="@+id/make"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        style="?attr/materialButtonStyle"
+        android:text="@string/hermit_create"
+        android:layout_marginHorizontal="20dp"
+        android:layout_marginBottom="12dp"
+        android:minHeight="56dp" />
+</LinearLayout>

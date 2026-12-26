@@ -50,6 +50,9 @@ public final class TunnelVpnService extends VpnService {
 
     // Main thread only.
     private VpnEngine engine;
+    /** The server of this session. */
+    private Server server;
+    private boolean expired;
     /** Grows with every connect or disconnect; older sessions are stale. */
     private int session;
 
@@ -62,6 +65,12 @@ public final class TunnelVpnService extends VpnService {
     public static void disconnect(Context context) {
         if (VpnState.current().phase == VpnState.Phase.IDLE) return;
         context.startService(new Intent(context, TunnelVpnService.class).setAction(ACTION_DISCONNECT));
+    }
+
+    /** The notification speaks the language of the app, below Android 13 too. */
+    @Override
+    protected void attachBaseContext(Context base) {
+        super.attachBaseContext(ContextCompat.getContextForLanguage(base));
     }
 
     @Override
@@ -108,9 +117,11 @@ public final class TunnelVpnService extends VpnService {
         engine = null;
         main.removeCallbacks(trafficTick);
         VpnState.clearLog();
-        Server server = ServerStore.get(this).selected();
+        server = ServerStore.get(this).selected();
+        expired = false;
         VpnState.server(server == null ? null : server.id);
         VpnState.phase(VpnState.Phase.CONNECTING, "");
+        if (server != null && server.hermit != null) VpnState.log(getString(R.string.hermit_log));
 
         Credentials credentials = nextCredentials;
         nextCredentials = null;
@@ -122,6 +133,7 @@ public final class TunnelVpnService extends VpnService {
         }
         final VpnEngine next;
         try {
+            if (server != null && server.hermit != null) checkHermit(server);
             next = createEngine(server, credentials);
         } catch (IllegalStateException | LinkageError e) {
             finish(id, new VpnEngine.Result(String.valueOf(e.getMessage()), null));
@@ -129,16 +141,55 @@ public final class TunnelVpnService extends VpnService {
         }
         engine = next;
         // The worker is single: a replaced session ends before this one runs.
+        final EngineHost host = new EngineHost(id, server);
         worker.execute(() -> {
             VpnEngine.Result result;
             try {
-                result = next.run(new EngineHost(id));
+                result = next.run(host);
             } catch (RuntimeException e) {
                 result = new VpnEngine.Result(e.toString(), null);
             }
             final VpnEngine.Result r = result;
-            main.post(() -> finish(id, r));
+            main.post(() -> finish(id, host.server.hermit == null ? r : hideDetails(r)));
         });
+    }
+
+    /** @throws IllegalStateException with a message for the user */
+    private void checkHermit(Server s) {
+        if (s.hermit.unreadable) throw new IllegalStateException(getString(R.string.hermit_lost));
+        remember(s);
+        if (s.hermit.expired(System.currentTimeMillis(), s.seen)) {
+            throw new IllegalStateException(getString(R.string.hermit_expired));
+        }
+        if (s.hermit.splitMode == SplitTunnel.Mode.ONLY_SELECTED
+                && !SplitTunnel.anyInstalled(s.hermit.apps.keySet(), getPackageManager())) {
+            throw new IllegalStateException(getString(R.string.hermit_no_apps,
+                    String.join("\n", s.hermit.apps.values())));
+        }
+    }
+
+    /** Keeps the latest time seen, so that an expired configuration stays expired. */
+    private void remember(Server s) {
+        long now = System.currentTimeMillis();
+        if (s.hermit.expires == 0 || now <= s.seen) return;
+        s.seen = now;
+        ServerStore store = ServerStore.get(this);
+        Server saved = store.find(s.id);
+        if (saved == null || saved.hermit == null) return;
+        saved.seen = now;
+        try {
+            store.put(saved);
+        } catch (java.io.IOException e) {
+            VpnState.log(String.valueOf(e.getMessage()));
+        }
+    }
+
+    /** The messages of the engines may name the server. */
+    private VpnEngine.Result hideDetails(VpnEngine.Result r) {
+        if (expired) return new VpnEngine.Result(getString(R.string.hermit_expired), null);
+        if (r.error == null) return r;
+        return new VpnEngine.Result(r.error.startsWith("AUTH_FAILED") ? "AUTH_FAILED"
+                : getString(R.string.hermit_failed), null);
     }
 
     /** @throws IllegalStateException with a message for the user */
@@ -159,7 +210,8 @@ public final class TunnelVpnService extends VpnService {
                     return new WireGuardEngine(this, WgConfig.parse(server.config), server.name,
                             getString(R.string.error_wireguard));
                 } catch (WgConfig.BadConfigException e) {
-                    throw new IllegalStateException(getString(R.string.link_problem, e.getMessage()));
+                    throw new IllegalStateException(server.hermit != null ? getString(R.string.hermit_failed)
+                            : getString(R.string.link_problem, e.getMessage()));
                 }
             default:
                 throw new IllegalStateException(server.protocol.title);
@@ -179,6 +231,7 @@ public final class TunnelVpnService extends VpnService {
         if (id != session) return;
         engine = null;
         main.removeCallbacks(trafficTick);
+        if (server != null && server.hermit != null && !server.hermit.unreadable) remember(server);
         VpnState.ended(result);
         ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE);
         stopSelf();
@@ -210,6 +263,11 @@ public final class TunnelVpnService extends VpnService {
             if (engine == null) return;
             long[] t = engine.traffic();
             VpnState.traffic(t[0], t[1]);
+            if (server.hermit != null && server.hermit.expired(System.currentTimeMillis(), server.seen)) {
+                expired = true;
+                disconnectNow();
+                return;
+            }
             main.postDelayed(this, TRAFFIC_INTERVAL_MS);
         }
     };
@@ -249,9 +307,11 @@ public final class TunnelVpnService extends VpnService {
 
     private final class EngineHost implements VpnEngine.Host {
         private final int id;
+        private final Server server;
 
-        EngineHost(int id) {
+        EngineHost(int id, Server server) {
             this.id = id;
+            this.server = server;
         }
 
         @Override
@@ -267,9 +327,11 @@ public final class TunnelVpnService extends VpnService {
         @Override
         public Builder newTunnel() throws Exception {
             Builder b = new Builder();
-            SplitTunnel.Mode mode = settings.splitMode();
+            // The seller of a hermit configuration may have decided this for the user.
+            boolean fixed = server.hermit != null && server.hermit.splitMode != null;
+            SplitTunnel.Mode mode = fixed ? server.hermit.splitMode : settings.splitMode();
             try {
-                SplitTunnel.apply(b, mode, settings.splitApps(mode), getPackageManager(), getPackageName());
+                SplitTunnel.apply(b, mode, fixed ? server.hermit.apps.keySet() : settings.splitApps(mode), getPackageManager(), getPackageName());
             } catch (SplitTunnel.NoAppsException e) {
                 throw new Exception(getString(R.string.error_no_apps));
             }
@@ -281,12 +343,14 @@ public final class TunnelVpnService extends VpnService {
 
         @Override
         public void onPhase(VpnState.Phase phase, String detail) {
-            main.post(() -> TunnelVpnService.this.onPhase(id, phase, detail));
+            // Steps have fixed names; anything else may be an address.
+            String shown = server.hermit == null || detail.matches("[A-Z_]*") ? detail : "";
+            main.post(() -> TunnelVpnService.this.onPhase(id, phase, shown));
         }
 
         @Override
         public void onLog(String line) {
-            VpnState.log(line);
+            if (server.hermit == null) VpnState.log(line);
         }
     }
 }

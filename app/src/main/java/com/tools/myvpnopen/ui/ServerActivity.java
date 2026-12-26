@@ -57,7 +57,7 @@ public class ServerActivity extends AppCompatActivity {
         String id = getIntent().getStringExtra(EXTRA_ID);
         isNew = id == null;
         server = isNew ? new Server(VpnProtocol.SSTP) : store.find(id);
-        if (server == null) {
+        if (server == null || server.hermit != null) {
             finish();
             return;
         }

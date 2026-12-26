@@ -65,6 +65,11 @@ final class AddSheet {
         method(openVpn, R.drawable.ic_paste, R.string.add_paste, () -> paste(files::add));
         method(openVpn, R.drawable.ic_qr, R.string.add_qr, files::scan);
 
+        ViewGroup hermit = protocol("hermit", "Hermit", R.drawable.ic_verified, R.string.add_hermit_hint);
+        method(hermit, R.drawable.ic_file, R.string.add_hermit, () -> HermitActivity.pick(activity));
+        method(hermit, R.drawable.ic_paste, R.string.add_paste, () -> paste(links::add));
+        method(hermit, R.drawable.ic_info, R.string.phone_code, () -> HermitTexts.showCode(activity));
+
         ViewGroup sstp = protocol(VpnProtocol.SSTP, R.drawable.ic_servers, R.string.add_sstp_hint);
         method(sstp, R.drawable.ic_edit, R.string.add_sstp_type,
                 () -> activity.startActivity(ServerActivity.newSstp(activity)));
@@ -76,13 +81,17 @@ final class AddSheet {
 
     /** Returns the place for its ways. */
     private ViewGroup protocol(VpnProtocol p, int icon, int hint) {
+        return protocol(p, p.title, icon, hint);
+    }
+
+    private ViewGroup protocol(Object tag, String title, int icon, int hint) {
         View card = activity.getLayoutInflater().inflate(R.layout.item_add_protocol, protocols, false);
         ((ImageView) card.findViewById(R.id.icon)).setImageResource(icon);
-        ((TextView) card.findViewById(R.id.name)).setText(p.title);
+        ((TextView) card.findViewById(R.id.name)).setText(title);
         ((TextView) card.findViewById(R.id.hint)).setText(hint);
         ((ImageView) card.findViewById(R.id.arrow)).setImageResource(R.drawable.ic_expand);
         View header = card.findViewById(R.id.protocol);
-        header.setTag(p);
+        header.setTag(tag);
         header.setOnClickListener(v -> toggle(card));
         protocols.addView(card);
         expand(card, false);

@@ -65,6 +65,11 @@ public final class SplitTunnel {
         for (String app : rules.disallowed) builder.addDisallowedApplication(app);
     }
 
+    public static boolean anyInstalled(Collection<String> apps, PackageManager pm) {
+        for (String app : apps) if (isInstalled(pm, app)) return true;
+        return false;
+    }
+
     private static boolean isInstalled(PackageManager pm, String app) {
         try {
             pm.getApplicationInfo(app, 0);

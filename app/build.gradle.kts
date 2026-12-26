@@ -1,3 +1,4 @@
+import java.security.SecureRandom
 import java.util.Properties
 
 plugins {
@@ -8,6 +9,16 @@ plugins {
 // elsewhere (myvpn.ndk.path). Without it, Gradle uses ndkVersion as usual.
 val localProperties = Properties().apply {
     rootProject.file("local.properties").takeIf { it.exists() }?.inputStream()?.use { load(it) }
+}
+
+// The secret that hermit configurations are sealed with. It must never be in git, and it must
+// never change: apps built with another one cannot open the configurations sold before.
+val hermitFile = rootProject.file("hermit.properties")
+if (!hermitFile.exists()) {
+    val key = ByteArray(32).also { SecureRandom().nextBytes(it) }
+    hermitFile.writeText("# Secret of the hermit configurations. Back it up; never publish or change it.\n" +
+            "hermit.key=" + key.joinToString("") { "%02x".format(it) } + "\n")
+    logger.warn("hermit.properties was missing; a new secret was made. Back it up.")
 }
 
 android {
@@ -25,8 +36,8 @@ android {
         applicationId = "com.tools.myvpnopen"
         minSdk = 24
         targetSdk = 36
-        versionCode = 6
-        versionName = "2.4"
+        versionCode = 7
+        versionName = "2.5"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
@@ -65,7 +76,15 @@ android {
     }
     // 29 MB of address lists, only for hand-written rules like "geosite:...".
     androidResources {
+        // Libraries bring some 80 languages.
+        localeFilters += listOf("en", "fa", "de", "ar")
         ignoreAssetsPatterns += listOf("!geoip.dat", "!geosite.dat")
+    }
+    // The language is chosen in the app, so Google Play must deliver all of them.
+    bundle {
+        language {
+            enableSplit = false
+        }
     }
     // Compressed libraries: the Xray core alone is 35 MB for each kind of phone.
     packaging {

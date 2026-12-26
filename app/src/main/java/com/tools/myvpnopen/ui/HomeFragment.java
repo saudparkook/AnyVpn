@@ -1,5 +1,6 @@
 package com.tools.myvpnopen.ui;
 
+import android.graphics.Bitmap;
 import android.os.Bundle;
 import android.text.format.Formatter;
 import android.view.View;
@@ -17,6 +18,7 @@ import com.tools.myvpnopen.R;
 import com.tools.myvpnopen.data.Server;
 import com.tools.myvpnopen.data.ServerStore;
 import com.tools.myvpnopen.data.Settings;
+import com.tools.myvpnopen.hermit.HermitRules;
 import com.tools.myvpnopen.vpn.SplitTunnel;
 import com.tools.myvpnopen.vpn.TunnelVpnService;
 import com.tools.myvpnopen.vpn.VpnState;
@@ -35,6 +37,15 @@ public class HomeFragment extends Fragment {
     private TextView sent;
     private TextView serverName;
     private TextView serverDetail;
+    private View splitCard;
+    private View splitArrow;
+    private TextView split;
+    private View hermitCard;
+    private ImageView hermitImage;
+    private TextView hermitNotice;
+    private View hermitLink;
+    /** The rules on the screen. */
+    private HermitRules shown;
 
     public HomeFragment() {
         super(R.layout.fragment_home);
@@ -53,6 +64,15 @@ public class HomeFragment extends Fragment {
         sent = view.findViewById(R.id.sent);
         serverName = view.findViewById(R.id.server_name);
         serverDetail = view.findViewById(R.id.server_detail);
+        splitCard = view.findViewById(R.id.split_card);
+        splitArrow = view.findViewById(R.id.split_arrow);
+        split = view.findViewById(R.id.split_summary);
+        hermitCard = view.findViewById(R.id.hermit_card);
+        hermitImage = view.findViewById(R.id.hermit_image);
+        hermitNotice = view.findViewById(R.id.hermit_notice);
+        hermitLink = view.findViewById(R.id.hermit_link);
+        hermitImage.setClipToOutline(true);
+        shown = null;
 
         MainActivity main = (MainActivity) requireActivity();
         ServerStore store = ServerStore.get(main);
@@ -62,34 +82,62 @@ public class HomeFragment extends Fragment {
             else main.connector().connect();
         });
         view.findViewById(R.id.server_card).setOnClickListener(v -> main.open(R.id.nav_servers));
-        view.findViewById(R.id.split_card).setOnClickListener(v -> main.open(R.id.nav_split));
+        splitCard.setOnClickListener(v -> main.open(R.id.nav_split));
 
         VpnState.live().observe(getViewLifecycleOwner(), s -> {
             render(s);
             renderServer(store, s);
         });
         store.changes().observe(getViewLifecycleOwner(), n -> renderServer(store, VpnState.current()));
-
-        Settings settings = new Settings(main);
-        SplitTunnel.Mode mode = settings.splitMode();
-        TextView split = view.findViewById(R.id.split_summary);
-        int count = settings.splitApps(mode).size();
-        if (mode == SplitTunnel.Mode.ALL) split.setText(R.string.split_all_hint);
-        else split.setText(getString(mode == SplitTunnel.Mode.ONLY_SELECTED
-                ? R.string.split_only_count : R.string.split_except_count, count));
     }
 
     /** The server in use while there is a session, otherwise the one to be used. */
     private void renderServer(ServerStore store, VpnState s) {
         Server server = s.phase == VpnState.Phase.IDLE ? null : store.find(VpnState.serverId());
         if (server == null) server = store.selected();
+        HermitRules rules = server == null ? null : server.hermit;
+        renderSplit(rules);
+        renderHermit(rules);
         if (server == null) {
             serverName.setText(R.string.servers_empty);
             serverDetail.setText(R.string.servers_empty_hint);
         } else {
             serverName.setText(server.name);
-            serverDetail.setText(getString(R.string.server_summary, ServersFragment.badge(server), server.address));
+            serverDetail.setText(getString(R.string.server_summary, ServersFragment.badge(server),
+                    server.hermit == null ? server.address : HermitTexts.validity(requireContext(), server)));
         }
+    }
+
+    private void renderSplit(HermitRules rules) {
+        boolean fixed = rules != null && rules.splitMode != null;
+        splitCard.setClickable(!fixed);
+        splitArrow.setVisibility(fixed ? View.INVISIBLE : View.VISIBLE);
+        if (fixed) {
+            split.setText(HermitTexts.apps(requireContext(), rules));
+            return;
+        }
+        Settings settings = new Settings(requireContext());
+        SplitTunnel.Mode mode = settings.splitMode();
+        int count = settings.splitApps(mode).size();
+        if (mode == SplitTunnel.Mode.ALL) split.setText(R.string.split_all_hint);
+        else split.setText(getString(mode == SplitTunnel.Mode.ONLY_SELECTED
+                ? R.string.split_only_count : R.string.split_except_count, count));
+    }
+
+    /** What the seller of the configuration has to say. */
+    private void renderHermit(HermitRules rules) {
+        if (rules == shown) return;
+        shown = rules;
+        Bitmap image = rules == null ? null : HermitTexts.image(rules.image);
+        boolean text = rules != null && !rules.notice.isEmpty();
+        boolean link = rules != null && !rules.link.isEmpty();
+        hermitCard.setVisibility(image != null || text || link ? View.VISIBLE : View.GONE);
+        hermitImage.setImageBitmap(image);
+        hermitImage.setVisibility(image != null ? View.VISIBLE : View.GONE);
+        hermitNotice.setText(text ? rules.notice : "");
+        hermitNotice.setVisibility(text ? View.VISIBLE : View.GONE);
+        hermitLink.setVisibility(link ? View.VISIBLE : View.GONE);
+        hermitLink.setOnClickListener(v -> Dialogs.browse(requireContext(), rules.link));
     }
 
     /** The steps the engines report, in plain words; 0 for others. */

@@ -15,7 +15,7 @@ import javax.crypto.SecretKey;
 import javax.crypto.spec.GCMParameterSpec;
 
 /** Encrypts small secrets with a key that never leaves the Android Keystore. */
-final class SecretBox {
+public final class SecretBox {
 
     private static final String ALIAS = "myvpn-secrets";
     private static final String TRANSFORMATION = "AES/GCM/NoPadding";
@@ -24,7 +24,7 @@ final class SecretBox {
     private SecretBox() {
     }
 
-    static String seal(String plain) throws GeneralSecurityException {
+    public static String seal(String plain) throws GeneralSecurityException {
         Cipher c = Cipher.getInstance(TRANSFORMATION);
         c.init(Cipher.ENCRYPT_MODE, key());
         byte[] iv = c.getIV();
@@ -34,7 +34,7 @@ final class SecretBox {
         return Base64.encodeToString(out, Base64.NO_WRAP);
     }
 
-    static String open(String sealed) throws GeneralSecurityException {
+    public static String open(String sealed) throws GeneralSecurityException {
         byte[] in = Base64.decode(sealed, Base64.NO_WRAP);
         Cipher c = Cipher.getInstance(TRANSFORMATION);
         c.init(Cipher.DECRYPT_MODE, key(), new GCMParameterSpec(128, in, 0, IV_LENGTH));

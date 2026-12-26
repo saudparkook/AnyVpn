@@ -30,6 +30,8 @@ import com.tools.myvpnopen.vpn.SplitTunnel;
 import java.text.Collator;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -39,9 +41,25 @@ import java.util.Set;
 public class AppPickerActivity extends AppCompatActivity {
 
     private static final String EXTRA_MODE = "mode";
+    private static final String EXTRA_APPS = "apps";
+    private static final String EXTRA_LABELS = "labels";
 
     static Intent intent(Context c, SplitTunnel.Mode mode) {
         return new Intent(c, AppPickerActivity.class).putExtra(EXTRA_MODE, mode.name());
+    }
+
+    /** Picks apps for something else than the settings; the result is read with {@link #picked}. */
+    static Intent pick(Context c, SplitTunnel.Mode mode, Map<String, String> selected) {
+        return intent(c, mode).putStringArrayListExtra(EXTRA_APPS, new ArrayList<>(selected.keySet()))
+                .putStringArrayListExtra(EXTRA_LABELS, new ArrayList<>(selected.values()));
+    }
+
+    static Map<String, String> picked(Intent data) {
+        List<String> apps = data.getStringArrayListExtra(EXTRA_APPS);
+        List<String> labels = data.getStringArrayListExtra(EXTRA_LABELS);
+        Map<String, String> map = new LinkedHashMap<>();
+        for (int i = 0; i < apps.size(); i++) map.put(apps.get(i), labels.get(i));
+        return map;
     }
 
     private static final class App {
@@ -59,6 +77,8 @@ public class AppPickerActivity extends AppCompatActivity {
     private Settings settings;
     private SplitTunnel.Mode mode;
     private Set<String> selected;
+    /** Null when the selection belongs to the settings. */
+    private Map<String, String> picked;
     private List<App> all = new ArrayList<>();
     private final Adapter adapter = new Adapter();
 
@@ -72,6 +92,11 @@ public class AppPickerActivity extends AppCompatActivity {
         settings = new Settings(this);
         mode = SplitTunnel.Mode.valueOf(getIntent().getStringExtra(EXTRA_MODE));
         selected = settings.splitApps(mode);
+        if (getIntent().hasExtra(EXTRA_APPS)) {
+            picked = picked(state == null ? getIntent() : new Intent().putExtras(state.getBundle(EXTRA_APPS)));
+            selected = new HashSet<>(picked.keySet());
+            sendResult();
+        }
 
         MaterialToolbar toolbar = findViewById(R.id.toolbar);
         toolbar.setTitle(mode == SplitTunnel.Mode.ONLY_SELECTED
@@ -104,6 +129,16 @@ public class AppPickerActivity extends AppCompatActivity {
                 adapter.filter(search.getText().toString());
             });
         }, "load-apps").start();
+    }
+
+    private void sendResult() {
+        setResult(RESULT_OK, pick(this, mode, picked));
+    }
+
+    @Override
+    protected void onSaveInstanceState(@NonNull Bundle out) {
+        super.onSaveInstanceState(out);
+        if (picked != null) out.putBundle(EXTRA_APPS, pick(this, mode, picked).getExtras());
     }
 
     private List<App> load(Context context) {
@@ -163,7 +198,12 @@ public class AppPickerActivity extends AppCompatActivity {
             row.itemView.setOnClickListener(v -> {
                 if (!selected.remove(a.packageName)) selected.add(a.packageName);
                 row.check.setChecked(selected.contains(a.packageName));
-                settings.setSplitApps(mode, selected);
+                if (picked == null) {
+                    settings.setSplitApps(mode, selected);
+                } else {
+                    if (picked.remove(a.packageName) == null) picked.put(a.packageName, a.label);
+                    sendResult();
+                }
             });
         }
 

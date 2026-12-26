@@ -132,11 +132,15 @@ public class ServersFragment extends Fragment {
     private void showMenu(View anchor, Server s) {
         PopupMenu menu = new PopupMenu(requireContext(), anchor);
         menu.inflate(R.menu.server_row);
+        menu.getMenu().findItem(R.id.edit).setVisible(s.hermit == null);
+        menu.getMenu().findItem(R.id.hermit).setVisible(s.hermit == null);
         menu.getMenu().findItem(R.id.export).setVisible(Exporter.supports(s));
         menu.setOnMenuItemClickListener(item -> {
             int id = item.getItemId();
             if (id == R.id.edit) {
                 startActivity(ServerActivity.edit(requireContext(), s.id));
+            } else if (id == R.id.hermit) {
+                startActivity(HermitBuilderActivity.intent(requireContext(), s.id));
             } else if (id == R.id.export) {
                 new Exporter((MainActivity) requireActivity()).show(s);
             } else if (id == R.id.delete) {
@@ -177,6 +181,7 @@ public class ServersFragment extends Fragment {
 
     /** The protocol; for V2Ray the one inside it, which says more. */
     static String badge(Server s) {
+        if (s.hermit != null) return "Hermit";
         return s.protocol == VpnProtocol.V2RAY ? V2rayConfig.kind(s.config) : s.protocol.title;
     }
 
@@ -218,7 +223,7 @@ public class ServersFragment extends Fragment {
             row.more.setVisibility(choosing ? View.GONE : View.VISIBLE);
             row.name.setText(s.name);
             row.protocol.setText(badge(s));
-            row.address.setText(s.address);
+            row.address.setText(s.hermit == null ? s.address : HermitTexts.validity(requireContext(), s));
             Long ms = DelayTester.results().getValue().get(s.id);
             row.delay.setVisibility(ms == null ? View.GONE : View.VISIBLE);
             if (ms != null) {

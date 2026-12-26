@@ -20,3 +20,6 @@ keystore.properties
 *.ovpn
 /app/release/
 /.idea/deploymentTargetSelector.xml
+# The secret of hermit configurations. Keep a copy somewhere safe.
+hermit.properties
+*.hermit

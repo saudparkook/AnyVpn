@@ -2,12 +2,15 @@ package com.tools.myvpnopen.data;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.util.Base64;
 import android.util.AtomicFile;
 import android.util.Log;
 
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
+import com.tools.myvpnopen.hermit.HermitContent;
+import com.tools.myvpnopen.hermit.HermitRules;
 import com.tools.myvpnopen.openvpn.ProfileInfo;
 import com.tools.myvpnopen.vpn.VpnProtocol;
 
@@ -172,6 +175,10 @@ public final class ServerStore {
         JSONArray all = new JSONArray();
         try {
             for (Server s : servers) {
+                if (s.hermit != null) {
+                    all.put(hermit(s));
+                    continue;
+                }
                 all.put(new JSONObject()
                         .put("id", s.id)
                         .put("protocol", s.protocol.name())
@@ -221,10 +228,42 @@ public final class ServerStore {
                 s.pin = o.optString("pin");
                 s.source = o.optString("source");
                 s.path = o.optString("path");
+                if (o.has("hermit")) openHermit(s, o);
                 servers.add(s);
             }
         } catch (IOException | JSONException e) {
             Log.e(TAG, "the server list is unreadable", e);
+        }
+    }
+
+    /** Its name and image are for everyone; the rest leaves this class only to connect. */
+    private static JSONObject hermit(Server s) throws JSONException, IOException {
+        String sealed = s.sealed;
+        if (!s.hermit.unreadable) {
+            try {
+                sealed = SecretBox.seal(HermitContent.secrets(s).put("seen", s.seen).toString());
+            } catch (GeneralSecurityException e) {
+                throw new IOException(e);
+            }
+        }
+        JSONObject o = new JSONObject().put("id", s.id).put("protocol", s.protocol.name()).put("name", s.name)
+                .put("hermit", sealed);
+        if (s.hermit.image != null) o.put("image", Base64.encodeToString(s.hermit.image, Base64.NO_WRAP));
+        return o;
+    }
+
+    private static void openHermit(Server s, JSONObject o) throws JSONException {
+        String sealed = o.getString("hermit");
+        String image = o.optString("image");
+        try {
+            JSONObject secrets = new JSONObject(SecretBox.open(sealed));
+            HermitContent.readSecrets(s, secrets, image.isEmpty() ? null : Base64.decode(image, Base64.NO_WRAP));
+            s.seen = secrets.optLong("seen");
+        } catch (GeneralSecurityException | JSONException | IllegalArgumentException e) {
+            // Restored on another phone, for example. It has to be added again.
+            Log.w(TAG, "a hermit configuration is unreadable");
+            s.hermit = HermitRules.lost();
+            s.sealed = sealed;
         }
     }
 
