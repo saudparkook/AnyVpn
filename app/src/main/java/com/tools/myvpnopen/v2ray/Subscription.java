@@ -13,6 +13,9 @@ public final class Subscription {
     }
 
     public static V2rayConfig.Found fetch(String address) throws IOException {
-        return V2rayConfig.find(Download.fetch(address, MAX_SIZE).text);
+        Download file = Download.fetch(address, MAX_SIZE);
+        V2rayConfig.Found found = V2rayConfig.find(file.text);
+        found.title = file.title;
+        return found;
     }
 }

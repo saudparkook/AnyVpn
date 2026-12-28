@@ -89,6 +89,11 @@ public final class ServerStore {
         changed();
     }
 
+    /** Something shown next to the list has changed. */
+    public synchronized void touch() {
+        changed();
+    }
+
     /** Adds a server or replaces the one with the same id. */
     public synchronized void put(Server server) throws IOException {
         List<Server> before = new ArrayList<>(servers);
@@ -118,12 +123,17 @@ public final class ServerStore {
      * Replaces what a subscription listed before, in place. Servers that are still
      * listed keep their identity, so the selection and a confirmed certificate stay.
      */
-    public synchronized void replaceSource(String source, List<Server> listed) throws IOException {
+    public void replaceSource(String source, List<Server> listed) throws IOException {
+        replaceSource(source, source, listed);
+    }
+
+    /** The same when the address of the subscription changes as well. */
+    public synchronized void replaceSource(String oldSource, String source, List<Server> listed) throws IOException {
         List<Server> before = new ArrayList<>(servers);
         Map<String, Server> old = new HashMap<>();
         int at = -1;
         for (int i = servers.size() - 1; i >= 0; i--) {
-            if (!servers.get(i).source.equals(source)) continue;
+            if (!servers.get(i).source.equals(oldSource)) continue;
             Server s = servers.remove(i);
             old.put(s.config, s);
             at = i;
@@ -137,9 +147,19 @@ public final class ServerStore {
             } else {
                 kept = kept.copy();
                 kept.name = s.name;
+                kept.source = source;
             }
             servers.add(at++, kept);
         }
+        saveOrRestore(before);
+    }
+
+    /** Copies a free server to the user's own ones, where it stays. */
+    public synchronized void keep(String id) throws IOException {
+        int i = index(id);
+        if (i < 0) return;
+        List<Server> before = new ArrayList<>(servers);
+        servers.add(servers.get(i).own());
         saveOrRestore(before);
     }
 

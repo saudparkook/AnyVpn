@@ -16,6 +16,7 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.tools.myvpnopen.R;
 import com.tools.myvpnopen.data.Server;
 import com.tools.myvpnopen.data.ServerStore;
+import com.tools.myvpnopen.data.Sources;
 import com.tools.myvpnopen.openvpn.ProfileInfo;
 import com.tools.myvpnopen.sstp.SstpAddress;
 import com.tools.myvpnopen.v2ray.V2rayConfig;
@@ -57,7 +58,7 @@ public class ServerActivity extends AppCompatActivity {
         String id = getIntent().getStringExtra(EXTRA_ID);
         isNew = id == null;
         server = isNew ? new Server(VpnProtocol.SSTP) : store.find(id);
-        if (server == null || server.hermit != null) {
+        if (server == null || server.hermit != null || server.isFree()) {
             finish();
             return;
         }
@@ -199,8 +200,12 @@ public class ServerActivity extends AppCompatActivity {
 
     private void delete(boolean subscription) {
         try {
-            if (subscription) store.removeSource(server.source);
-            else store.remove(server.id);
+            if (subscription) {
+                store.removeSource(server.source);
+                new Sources(this).forget(server.source);
+            } else {
+                store.remove(server.id);
+            }
             finish();
         } catch (IOException e) {
             Dialogs.message(this, getString(R.string.error_save, e.getMessage()));

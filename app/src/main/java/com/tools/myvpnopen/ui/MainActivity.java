@@ -3,6 +3,7 @@ package com.tools.myvpnopen.ui;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.MenuItem;
+import android.widget.FrameLayout;
 
 import androidx.activity.EdgeToEdge;
 import androidx.activity.OnBackPressedCallback;
@@ -11,10 +12,13 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.fragment.app.Fragment;
 
 import com.google.android.material.bottomnavigation.BottomNavigationView;
+import com.google.android.material.checkbox.MaterialCheckBox;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.snackbar.Snackbar;
 import com.tools.myvpnopen.R;
 import com.tools.myvpnopen.data.Server;
 import com.tools.myvpnopen.data.ServerStore;
+import com.tools.myvpnopen.data.Settings;
 import com.tools.myvpnopen.vpn.VpnState;
 
 /** Holds the four sections of the app. */
@@ -107,6 +111,12 @@ public class MainActivity extends AppCompatActivity {
         item.setVisible(!fixed);
     }
 
+    /** Shows the server list, or the current section with what has changed. */
+    void refresh(boolean servers) {
+        if (servers && navigation.getSelectedItemId() != R.id.nav_servers) open(R.id.nav_servers);
+        else show(navigation.getSelectedItemId());
+    }
+
     void open(int section) {
         navigation.setSelectedItemId(section);
     }
@@ -125,6 +135,34 @@ public class MainActivity extends AppCompatActivity {
 
     void notice(int text) {
         Snackbar.make(findViewById(R.id.root), text, Snackbar.LENGTH_SHORT).setAnchorView(navigation).show();
+    }
+
+    /** Another server was chosen; a running session stays with the old one until it is started anew. */
+    void offerSwitch(Server to) {
+        if (VpnState.current().phase == VpnState.Phase.IDLE || to.id.equals(VpnState.serverId())) return;
+        Settings settings = new Settings(this);
+        if (settings.autoSwitch()) {
+            connector.connect();
+            return;
+        }
+        Server from = ServerStore.get(this).find(VpnState.serverId());
+        MaterialCheckBox always = new MaterialCheckBox(this);
+        always.setText(R.string.switch_always);
+        FrameLayout box = new FrameLayout(this);
+        int pad = Math.round(16 * getResources().getDisplayMetrics().density);
+        box.setPadding(pad, 0, pad, 0);
+        box.addView(always);
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(getString(R.string.switch_title, to.name))
+                .setMessage(from == null ? getString(R.string.switch_message)
+                        : getString(R.string.switch_message_from, from.name))
+                .setView(box)
+                .setPositiveButton(R.string.switch_now, (d, w) -> {
+                    if (always.isChecked()) settings.setAutoSwitch(true);
+                    connector.connect();
+                })
+                .setNegativeButton(R.string.switch_later, null)
+                .show();
     }
 
     /** Android fixes the server and the app list when the tunnel is created. */

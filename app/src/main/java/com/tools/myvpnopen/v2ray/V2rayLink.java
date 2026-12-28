@@ -10,6 +10,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
+import java.util.regex.Pattern;
 
 /** One share link (vless, vmess, trojan, ss, hysteria2, socks) or JSON configuration as an Xray outbound. */
 public final class V2rayLink {
@@ -20,6 +21,10 @@ public final class V2rayLink {
             super(message);
         }
     }
+
+    private static final Pattern PRIVATE = Pattern.compile("(?i)localhost|(?:0|10|127)\\..*|169\\.254\\..*|192\\.168\\..*"
+            + "|172\\.(?:1[6-9]|2\\d|3[01])\\..*|100\\.(?:6[4-9]|[7-9]\\d|1[01]\\d|12[0-7])\\..*"
+            + "|::.*|f[cd][0-9a-f]{2}:.*|fe80:.*");
 
     public final String type;
     public String name;
@@ -129,6 +134,27 @@ public final class V2rayLink {
     public String address() {
         if (port == 0) return host;
         return (host.indexOf(':') >= 0 ? "[" + host + "]" : host) + ":" + port;
+    }
+
+    /**
+     * Whether a link from a stranger may be tried without asking: what it carries is encrypted,
+     * its certificate is checked, and it leads out of the network the phone is in.
+     */
+    boolean isSafe() {
+        if (whole != null || insecure || pathMissing || PRIVATE.matcher(host).matches()) return false;
+        JSONObject s = outbound.optJSONObject("settings");
+        JSONObject stream = outbound.optJSONObject("streamSettings");
+        if (stream != null && !stream.optString("security").isEmpty()) return true;
+        switch (type) {
+            case "VLESS":
+                return !s.optString("encryption").equals("none");
+            case "VMess":
+                return !s.optString("security").matches("(?i)none|zero");
+            case "Shadowsocks":
+                return !s.optString("method").matches("none|plain");
+            default:
+                return false;
+        }
     }
 
     // ---- the parts of a link ----
@@ -264,7 +290,7 @@ public final class V2rayLink {
     }
 
     /** Either alphabet, with or without padding and line breaks. */
-    static String base64(String s) {
+    public static String base64(String s) {
         int bits = 0;
         int count = 0;
         java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();

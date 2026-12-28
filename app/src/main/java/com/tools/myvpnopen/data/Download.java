@@ -1,5 +1,7 @@
 package com.tools.myvpnopen.data;
 
+import com.tools.myvpnopen.v2ray.V2rayLink;
+
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
@@ -20,10 +22,13 @@ public final class Download {
     public final String text;
     /** What the server calls the file, else the last part of the address, else the host. */
     public final String name;
+    /** What a subscription server calls the subscription, or empty. */
+    public final String title;
 
-    private Download(String text, String name) {
+    private Download(String text, String name, String title) {
         this.text = text;
         this.name = name;
+        this.title = title;
     }
 
     /** Only https: configurations hold keys. */
@@ -32,11 +37,15 @@ public final class Download {
     }
 
     public static Download fetch(String address, int maxSize) throws IOException {
+        return fetch(address, maxSize, TIMEOUT_MS);
+    }
+
+    public static Download fetch(String address, int maxSize, int timeoutMs) throws IOException {
         // Follows redirects, but never from https to http.
         HttpURLConnection c = (HttpURLConnection) new URL(address).openConnection();
         try {
-            c.setConnectTimeout(TIMEOUT_MS);
-            c.setReadTimeout(TIMEOUT_MS);
+            c.setConnectTimeout(timeoutMs);
+            c.setReadTimeout(timeoutMs);
             // Panels show a web page to browsers and the plain list to others.
             c.setRequestProperty("User-Agent", "Rahban");
             int code = c.getResponseCode();
@@ -50,9 +59,20 @@ public final class Download {
                 }
             }
             return new Download(new String(out.toByteArray(), StandardCharsets.UTF_8),
-                    name(c.getHeaderField("Content-Disposition"), c.getURL()));
+                    name(c.getHeaderField("Content-Disposition"), c.getURL()), title(c.getHeaderField("Profile-Title")));
         } finally {
             c.disconnect();
+        }
+    }
+
+    /** Plain, or "base64:" and the encoded text. */
+    static String title(String header) {
+        if (header == null) return "";
+        if (!header.startsWith("base64:")) return header.trim();
+        try {
+            return V2rayLink.base64(header.substring(7)).trim();
+        } catch (IllegalArgumentException e) {
+            return "";
         }
     }
 

@@ -35,13 +35,21 @@ final class DelayTester {
         return RESULTS;
     }
 
-    static synchronized void start(Context context, List<Server> servers) {
+    /** Results of another test. */
+    static synchronized void know(Map<String, Long> delays) {
+        DELAYS.putAll(delays);
+        RESULTS.postValue(new HashMap<>(DELAYS));
+    }
+
+    /** @param all the whole list: what one link lacks may be in another one */
+    static synchronized void start(Context context, List<Server> servers, List<Server> all) {
         if (workers != null) workers.shutdownNow();
         ExecutorService mine = Executors.newFixedThreadPool(PARALLEL);
         workers = mine;
-        DELAYS.clear();
+        // Those of an interrupted round would never end.
+        DELAYS.values().removeIf(ms -> ms == RUNNING);
         Context app = context.getApplicationContext();
-        HttpPaths paths = new HttpPaths(servers);
+        HttpPaths paths = new HttpPaths(all);
         for (Server s : servers) {
             if (s.protocol != VpnProtocol.V2RAY) continue;
             DELAYS.put(s.id, RUNNING);

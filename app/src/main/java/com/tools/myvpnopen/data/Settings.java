@@ -15,6 +15,9 @@ public final class Settings {
     private static final String MODE = "split_mode";
     private static final String APPS = "split_apps";
 
+    private static final String GROUP = "server_group";
+    private static final String AUTO_SWITCH = "auto_switch";
+
     private final SharedPreferences prefs;
 
     public Settings(Context context) {
@@ -40,5 +43,23 @@ public final class Settings {
 
     public void setSplitApps(SplitTunnel.Mode mode, Set<String> apps) {
         prefs.edit().putStringSet(APPS + mode.name(), new HashSet<>(apps)).apply();
+    }
+
+    /** The part of the server list that is shown; empty for all of it. */
+    public String group() {
+        return prefs.getString(GROUP, "");
+    }
+
+    public void setGroup(String group) {
+        prefs.edit().putString(GROUP, group).apply();
+    }
+
+    /** Whether choosing another server during a session switches to it without asking. */
+    public boolean autoSwitch() {
+        return prefs.getBoolean(AUTO_SWITCH, false);
+    }
+
+    public void setAutoSwitch(boolean on) {
+        prefs.edit().putBoolean(AUTO_SWITCH, on).apply();
     }
 }

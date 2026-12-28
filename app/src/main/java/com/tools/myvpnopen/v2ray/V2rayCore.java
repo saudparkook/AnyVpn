@@ -8,6 +8,8 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.io.IOException;
+import java.net.InetSocketAddress;
+import java.net.Socket;
 import java.util.Locale;
 
 import go.Seq;
@@ -46,6 +48,17 @@ public final class V2rayCore {
         V2rayLink link = V2rayLink.parse(config).withPath(path);
         if (link.insecure && pin.isEmpty()) throw new IOException("the certificate is not confirmed");
         return Libv2ray.measureOutboundDelay(V2rayConfig.build(link, pin), url);
+    }
+
+    /** A quick look whether it is worth measuring. Servers that use UDP cannot be asked, so they pass. */
+    public static boolean answers(String config, int timeoutMs) {
+        try (Socket s = new Socket()) {
+            V2rayLink link = V2rayLink.parse(config);
+            if (!link.quic) s.connect(new InetSocketAddress(link.host, link.port), timeoutMs);
+            return true;
+        } catch (IOException | RuntimeException | V2rayLink.BadLinkException e) {
+            return false;
+        }
     }
 
     /** The certificate the server shows, in the format of {@link VpnEngine.Result#untrustedCertificate}. */

@@ -40,11 +40,16 @@ final class Dialogs {
         ask(c, title, question, initial, InputType.TYPE_TEXT_VARIATION_URI, onAnswer);
     }
 
+    static void askName(Context c, String title, String initial, Consumer<String> onAnswer) {
+        ask(c, title, null, initial, InputType.TYPE_TEXT_FLAG_CAP_SENTENCES, onAnswer);
+    }
+
     private static void ask(Context c, String title, String question, String initial, int type,
                             Consumer<String> onAnswer) {
         EditText input = new EditText(c);
         input.setInputType(InputType.TYPE_CLASS_TEXT | type);
-        input.setTextDirection(View.TEXT_DIRECTION_LTR);
+        input.setTextDirection(type == InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
+                ? View.TEXT_DIRECTION_FIRST_STRONG : View.TEXT_DIRECTION_LTR);
         input.setText(initial);
         input.setSelection(initial.length());
         FrameLayout box = new FrameLayout(c);

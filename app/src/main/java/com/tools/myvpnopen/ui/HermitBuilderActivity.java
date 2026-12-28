@@ -78,7 +78,7 @@ public class HermitBuilderActivity extends AppCompatActivity {
     /** Asks for the server first. */
     static void choose(Activity a) {
         List<Server> own = new ArrayList<>();
-        for (Server s : ServerStore.get(a).list()) if (s.hermit == null) own.add(s);
+        for (Server s : ServerStore.get(a).list()) if (s.hermit == null && !s.isFree()) own.add(s);
         if (own.isEmpty()) {
             Dialogs.message(a, a.getString(R.string.hermit_no_servers));
             return;

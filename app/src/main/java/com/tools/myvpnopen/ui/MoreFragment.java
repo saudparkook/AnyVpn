@@ -12,6 +12,7 @@ import androidx.fragment.app.Fragment;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.tools.myvpnopen.R;
 import com.tools.myvpnopen.data.Appearance;
+import com.tools.myvpnopen.data.Settings;
 
 import java.util.function.IntConsumer;
 
@@ -38,6 +39,20 @@ public class MoreFragment extends Fragment {
             getParentFragmentManager().beginTransaction().replace(R.id.content, new MoreFragment())
                     .commitAllowingStateLoss();
         }));
+
+        int[] switches = {R.string.switch_ask, R.string.switch_auto};
+        Settings settings = new Settings(requireContext());
+        TextView switchValue = view.findViewById(R.id.switching_value);
+        switchValue.setText(switches[settings.autoSwitch() ? 1 : 0]);
+        view.findViewById(R.id.switching).setOnClickListener(v ->
+                choose(R.string.switching, switches, settings.autoSwitch() ? 1 : 0, i -> {
+                    settings.setAutoSwitch(i == 1);
+                    switchValue.setText(switches[i]);
+                }));
+
+        ((TextView) view.findViewById(R.id.free_value)).setText(
+                FreeDialog.name(FreeServers.get(requireContext()).region()));
+        view.findViewById(R.id.free).setOnClickListener(v -> FreeDialog.show((MainActivity) requireActivity()));
 
         view.findViewById(R.id.hermit_make).setOnClickListener(v -> HermitBuilderActivity.choose(requireActivity()));
         view.findViewById(R.id.phone_code).setOnClickListener(v -> HermitTexts.showCode(requireActivity()));

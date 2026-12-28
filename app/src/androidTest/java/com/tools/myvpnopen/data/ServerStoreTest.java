@@ -140,4 +140,72 @@ public class ServerStoreTest {
         assertFalse(prefs.contains("password"));
         assertEquals("only once", 2, open().list().size());
     }
+
+    private static Server from(String config, String source) {
+        Server s = new Server(VpnProtocol.V2RAY);
+        s.name = s.config = config;
+        s.source = source;
+        return s;
+    }
+
+    @Test
+    public void aSubscriptionMovesToANewAddressInPlace() throws Exception {
+        ServerStore store = open();
+        Server first = from("mine", "");
+        Server a = from("a", "https://old.example");
+        Server b = from("b", "https://old.example");
+        Server last = from("last", "");
+        store.addAll(Arrays.asList(first, a, b, last));
+        store.replaceSource("https://old.example", "https://new.example",
+                Arrays.asList(from("b", ""), from("c", "")));
+        StringBuilder order = new StringBuilder();
+        for (Server s : open().list()) order.append(s.config).append('|').append(s.source).append(' ');
+        assertEquals("mine| b|https://new.example c|https://new.example last| ", order.toString());
+        assertEquals("keeps its identity", b.id, store.list().get(1).id);
+    }
+
+    @Test
+    public void freeServersGoWithoutTouchingTheOthers() throws Exception {
+        ServerStore store = open();
+        Server mine = from("mine", "");
+        Server subscribed = from("sub", "https://s.example");
+        Server free = from("free", Server.FREE);
+        free.user = free.password = "vpn";
+        store.addAll(Arrays.asList(mine, subscribed, free));
+        store.keep(free.id);
+        store.removeSource(Server.FREE);
+        assertEquals(3, store.list().size());
+        assertEquals(mine.id, store.list().get(0).id);
+        assertEquals(subscribed.id, store.list().get(1).id);
+        Server kept = open().list().get(2);
+        assertEquals("free", kept.config);
+        assertEquals("vpn", kept.password);
+        assertEquals("", kept.source);
+        assertFalse(kept.id.equals(free.id));
+    }
+
+    @Test
+    public void subscriptionsHaveNamesAndTimes() {
+        SharedPreferences p = context.getSharedPreferences("test-subscriptions", Context.MODE_PRIVATE);
+        p.edit().clear().commit();
+        try {
+            Sources sources = new Sources(context, "test-subscriptions");
+            java.util.List<Server> servers = Arrays.asList(from("a", "https://one.example/x"),
+                    from("b", "https://one.example/y"), from("c", Server.FREE), from("d", ""));
+            assertEquals(2, sources.list(servers).size());
+            assertEquals("one.example", sources.list(servers).get(0).name);
+            assertEquals("one.example 2", sources.list(servers).get(1).name);
+            sources.loaded("https://one.example/y", "https://one.example/y", "Shop", 5);
+            sources.rename("https://one.example/y", " فروشگاه ");
+            sources.loaded("https://one.example/y", "https://two.example", "Other", 9);
+            Sources.Source s = new Sources(context, "test-subscriptions").list(java.util.Collections.emptyList()).get(0);
+            assertEquals("https://two.example", s.address);
+            assertEquals("the name of the user stays", "فروشگاه", s.name);
+            assertEquals(9, s.updated);
+            sources.forget("https://two.example");
+            assertTrue(sources.list(java.util.Collections.emptyList()).isEmpty());
+        } finally {
+            p.edit().clear().commit();
+        }
+    }
 }

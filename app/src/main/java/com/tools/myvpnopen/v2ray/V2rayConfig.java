@@ -36,6 +36,12 @@ public final class V2rayConfig {
         public final List<Entry> servers = new ArrayList<>();
         /** Links that look like servers but cannot be used, with the reason. */
         public final List<String> problems = new ArrayList<>();
+        /** What a subscription calls itself, or empty. */
+        String title = "";
+
+        public String title() {
+            return title;
+        }
     }
 
     private V2rayConfig() {
@@ -91,6 +97,15 @@ public final class V2rayConfig {
             }
         } catch (JSONException | V2rayLink.BadLinkException e) {
             found.problems.add(e.getMessage());
+        }
+    }
+
+    /** Whether a configuration from a public list may be tried without asking the user. */
+    public static boolean isSafe(String config) {
+        try {
+            return V2rayLink.typeOf(config) != null && V2rayLink.parse(config).isSafe();
+        } catch (V2rayLink.BadLinkException e) {
+            return false;
         }
     }
 

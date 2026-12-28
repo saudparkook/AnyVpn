@@ -206,7 +206,7 @@ final class Connector {
                     })
                     .setNegativeButton(R.string.close, null)
                     .show();
-        } else if (r.error.startsWith("AUTH_FAILED") && server != null) {
+        } else if (r.error.startsWith("AUTH_FAILED") && server != null && !server.isFree()) {
             new MaterialAlertDialogBuilder(activity)
                     .setMessage(activity.getString(R.string.error_auth) + "\n\n" + r.error)
                     .setPositiveButton(R.string.server_edit, (d, w) ->
