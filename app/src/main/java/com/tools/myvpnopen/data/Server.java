@@ -7,7 +7,10 @@ import java.util.UUID;
 
 /** One entry of the server list, whatever its protocol. */
 public final class Server {
-    /** {@link #source} of the public free servers, which the app looks for itself. */
+    /**
+     * Start of the {@link #source} of public free servers, which the app looks for itself.
+     * The region they were found for follows; in version 2.6 there was none.
+     */
     public static final String FREE = "free";
 
     public final String id;
@@ -25,7 +28,7 @@ public final class Server {
     public boolean legacy;
     /** SSTP and V2Ray: the certificate the user confirmed for {@link #config}, or empty. */
     public String pin = "";
-    /** Address of the subscription that listed this server, {@link #FREE}, or empty. */
+    /** Address of the subscription that listed this server, {@link #FREE} and a region, or empty. */
     public String source = "";
     /** HTTP path the user typed for a V2Ray link that came without one, or empty. */
     public String path = "";
@@ -47,7 +50,7 @@ public final class Server {
     }
 
     public boolean isFree() {
-        return source.equals(FREE);
+        return source.equals(FREE) || source.startsWith(FREE + ":");
     }
 
     /** The same server as one of the user's own. */

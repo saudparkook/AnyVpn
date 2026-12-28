@@ -283,4 +283,10 @@
     <string name="free_keep">احتفظ به في خوادمي</string>
     <string name="free_kept">أُضيف إلى خوادمك</string>
     <string name="free_reachable">متاح</string>
+    <string name="free_group">مجاني · %1$s</string>
+    <string name="region_iran">إيران</string>
+    <string name="region_russia">روسيا</string>
+    <string name="region_other">أماكن أخرى</string>
+    <string name="free_off_message">إيقافها وحذف الخوادم المجانية لكل البلدان؟ يبقى ما احتفظت به في خوادمك.</string>
+    <string name="free_off_yes">إيقاف</string>
 </resources>

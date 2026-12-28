@@ -294,4 +294,10 @@
     <string name="free_keep">Keep in my servers</string>
     <string name="free_kept">Added to your own servers</string>
     <string name="free_reachable">Reachable</string>
+    <string name="free_group">Free · %1$s</string>
+    <string name="region_iran">Iran</string>
+    <string name="region_russia">Russia</string>
+    <string name="region_other">elsewhere</string>
+    <string name="free_off_message">Turn this off and delete the free servers of all countries? Those you kept in your own servers stay.</string>
+    <string name="free_off_yes">Turn off</string>
 </resources>

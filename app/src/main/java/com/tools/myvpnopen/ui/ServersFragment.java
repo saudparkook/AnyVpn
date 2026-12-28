@@ -26,6 +26,7 @@ import com.tools.myvpnopen.data.Server;
 import com.tools.myvpnopen.data.ServerStore;
 import com.tools.myvpnopen.data.Settings;
 import com.tools.myvpnopen.data.Sources;
+import com.tools.myvpnopen.free.FreeLists.Region;
 import com.tools.myvpnopen.v2ray.V2rayConfig;
 import com.tools.myvpnopen.vpn.VpnProtocol;
 
@@ -127,7 +128,8 @@ public class ServersFragment extends Fragment {
         test.setOnClickListener(v -> DelayTester.start(requireContext(), adapter.servers, store.list()));
         update.setOnClickListener(v -> {
             Sources.Source source = source();
-            if (group.equals(Server.FREE)) free.search();
+            Region region = FreeServers.regionOf(group);
+            if (region != null) free.search(region);
             else if (source != null) main.links().updateSubscription(source);
             else main.links().updateSubscriptions();
         });
@@ -161,7 +163,7 @@ public class ServersFragment extends Fragment {
         Server s = store.selected();
         String id = s == null ? null : s.id;
         if (lastSelected != null && id != null && !id.equals(lastSelected) && !isShown(s)) {
-            group = s.isFree() ? Server.FREE : ALL;
+            group = s.isFree() ? s.source : ALL;
             settings.setGroup(group);
         }
         lastSelected = id == null ? "" : id;
@@ -178,7 +180,12 @@ public class ServersFragment extends Fragment {
         if (now.size() == 2 && (now.containsKey(OWN) || now.containsKey(HERMIT))) {
             now.keySet().retainAll(Collections.singleton(ALL));
         }
-        if (free.region() != null) now.put(Server.FREE, getString(R.string.free));
+        for (Region r : Region.values()) {
+            String source = FreeServers.source(r);
+            if (r == free.region() || all.stream().anyMatch(s -> s.source.equals(source))) {
+                now.put(source, FreeDialog.group(requireContext(), r));
+            }
+        }
         if (!now.containsKey(group)) {
             group = ALL;
             settings.setGroup(ALL);
@@ -218,12 +225,15 @@ public class ServersFragment extends Fragment {
     private void showGroup() {
         View v = getView();
         if (v == null) return;
-        boolean isFree = group.equals(Server.FREE);
-        if (isFree) free.searchIfOld();
+        Region region = FreeServers.regionOf(group);
+        boolean isFree = region != null;
+        if (isFree && region == free.region()) free.searchIfOld();
         Sources.Source source = source();
         FreeServers.Status s = free.status().getValue();
         boolean busy = Boolean.TRUE.equals(((MainActivity) requireActivity()).links().busy().getValue())
                 || isFree && s.running();
+        // The search may be for another region.
+        FreeServers.Step step = s.region == region ? s.step : FreeServers.Step.IDLE;
         v.findViewById(R.id.busy).setVisibility(busy ? View.VISIBLE : View.INVISIBLE);
         View update = v.findViewById(R.id.update);
         update.setEnabled(!busy);
@@ -236,11 +246,11 @@ public class ServersFragment extends Fragment {
         v.findViewById(R.id.group_info).setVisibility(isFree || source != null ? View.VISIBLE : View.GONE);
         String text = "";
         if (isFree) {
-            long time = free.updated();
-            text = s.step == FreeServers.Step.LISTS ? getString(R.string.free_lists)
-                    : s.step == FreeServers.Step.TESTING ? getString(R.string.free_testing, s.tested, s.found)
-                    : s.step == FreeServers.Step.VPN_GATE ? getString(R.string.free_vpn_gate)
-                    : s.step == FreeServers.Step.NOTHING_FOUND ? getString(R.string.free_nothing)
+            long time = free.updated(region);
+            text = step == FreeServers.Step.LISTS ? getString(R.string.free_lists)
+                    : step == FreeServers.Step.TESTING ? getString(R.string.free_testing, s.tested, s.found)
+                    : step == FreeServers.Step.VPN_GATE ? getString(R.string.free_vpn_gate)
+                    : step == FreeServers.Step.NOTHING_FOUND ? getString(R.string.free_nothing)
                     : time == 0 ? "" : getString(R.string.updated, when(time));
             text = (text + "\n" + getString(R.string.free_reminder)).trim();
         } else if (source != null) {
@@ -256,7 +266,7 @@ public class ServersFragment extends Fragment {
 
     private void showGroupMenu(View anchor) {
         MainActivity main = (MainActivity) requireActivity();
-        if (group.equals(Server.FREE)) {
+        if (FreeServers.regionOf(group) != null) {
             FreeDialog.show(main);
             return;
         }

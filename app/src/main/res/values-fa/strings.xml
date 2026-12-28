@@ -283,4 +283,10 @@
     <string name="free_keep">نگه‌دار در سرورهای من</string>
     <string name="free_kept">به سرورهای خودتان اضافه شد</string>
     <string name="free_reachable">در دسترس</string>
+    <string name="free_group">رایگان · %1$s</string>
+    <string name="region_iran">ایران</string>
+    <string name="region_russia">روسیه</string>
+    <string name="region_other">جاهای دیگر</string>
+    <string name="free_off_message">خاموش شود و سرورهای رایگان همه‌ی کشورها حذف شوند؟ آن‌هایی که در سرورهای خودتان نگه داشته‌اید می‌مانند.</string>
+    <string name="free_off_yes">خاموش کن</string>
 </resources>

@@ -1,8 +1,9 @@
 package com.tools.myvpnopen.ui;
 
+import android.content.Context;
+
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.tools.myvpnopen.R;
-import com.tools.myvpnopen.data.Server;
 import com.tools.myvpnopen.data.Settings;
 import com.tools.myvpnopen.free.FreeLists.Region;
 
@@ -52,8 +53,24 @@ final class FreeDialog {
                 .setTitle(R.string.free_where)
                 .setSingleChoiceItems(names, checked, (d, i) -> {
                     d.dismiss();
-                    if (i != checked) set(a, REGIONS[i + skip]);
+                    if (i == checked) return;
+                    if (REGIONS[i + skip] == null) confirmOff(a);
+                    else set(a, REGIONS[i + skip]);
                 })
+                .setNegativeButton(R.string.cancel, null)
+                .show();
+    }
+
+    /** The name of the group with the servers of a region. */
+    static String group(Context c, Region region) {
+        return c.getString(R.string.free_group, c.getString(region == Region.IRAN ? R.string.region_iran
+                : region == Region.RUSSIA ? R.string.region_russia : R.string.region_other));
+    }
+
+    private static void confirmOff(MainActivity a) {
+        new MaterialAlertDialogBuilder(a)
+                .setMessage(R.string.free_off_message)
+                .setPositiveButton(R.string.free_off_yes, (d, w) -> set(a, null))
                 .setNegativeButton(R.string.cancel, null)
                 .show();
     }
@@ -67,7 +84,7 @@ final class FreeDialog {
             }
         } else {
             FreeServers.get(a).turnOn(region);
-            new Settings(a).setGroup(Server.FREE);
+            new Settings(a).setGroup(FreeServers.source(region));
         }
         // Draws the section again, whichever it is.
         a.refresh(region != null);
