@@ -39,7 +39,7 @@ constexpr Masked MASKED = mask(HERMIT_KEY);
 }  // namespace
 
 extern "C" JNIEXPORT jbyteArray JNICALL
-Java_com_tools_myvpnopen_hermit_HermitKeys_app(JNIEnv *env, jclass) {
+Java_com_pashe_vpn_hermit_HermitKeys_app(JNIEnv *env, jclass) {
     // Volatile: otherwise the compiler does the work and stores the result.
     const volatile uint8_t *in = MASKED.b;
     volatile uint32_t seed = SEED;

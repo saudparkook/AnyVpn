@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Android shows its own launch screen first; the same colour hides the change. -->
-    <style name="Theme.MyVpnOpen.Splash">
+    <style name="Theme.Pashe.Splash">
         <item name="android:windowBackground">@drawable/ic_launcher_background</item>
         <item name="android:windowLightStatusBar">false</item>
         <item name="android:windowSplashScreenBackground">@color/brand_deep</item>

@@ -1,4 +1,4 @@
-// JNI bridge between OpenVPN 3 Core and com.tools.myvpnopen.openvpn.OpenVpnCore.
+// JNI bridge between OpenVPN 3 Core and com.pashe.vpn.openvpn.OpenVpnCore.
 //
 // Strings cross the boundary as UTF-8 byte arrays: NewStringUTF() aborts the
 // process on input that is not valid "modified UTF-8", and log lines or server
@@ -107,7 +107,7 @@ ClientAPI::Config make_config(const std::string &content, bool legacy)
 {
     ClientAPI::Config c;
     c.content = content;
-    c.guiVersion = "MyVpnOpen 1.0";
+    c.guiVersion = "Pashe 3.0";
     // Keep the tun device up while reconnecting so that nothing leaks.
     c.tunPersist = true;
     // Android < 13 cannot exclude routes, so let the core compute includes.
@@ -413,7 +413,7 @@ extern "C" JNIEXPORT jint JNICALL JNI_OnLoad(JavaVM *vm, void *)
     if (vm->GetEnv(reinterpret_cast<void **>(&env), JNI_VERSION_1_6) != JNI_OK)
         return JNI_ERR;
 
-    jclass c = env->FindClass("com/tools/myvpnopen/openvpn/OpenVpnCore");
+    jclass c = env->FindClass("com/pashe/vpn/openvpn/OpenVpnCore");
     if (!c)
         return JNI_ERR;
     g.byte_array_cls = static_cast<jclass>(env->NewGlobalRef(env->FindClass("[B")));

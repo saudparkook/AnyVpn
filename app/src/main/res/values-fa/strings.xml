@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">راهبان</string>
+    <string name="app_name">پشه</string>
     <string name="state_idle">آماده‌ی اتصال</string>
     <string name="state_connecting">در حال اتصال…</string>
     <string name="state_connected">متصل</string>
@@ -154,19 +154,12 @@
     <string name="log_empty">هنوز گزارشی نیست</string>
     <string name="log_copied">گزارش کپی شد</string>
     <string name="about">درباره ما</string>
-    <string name="about_hint">سازنده، هرمیت وب و مجوزها</string>
+    <string name="about_hint">معرفی برنامه و مجوزها</string>
     <string name="version">نسخه‌ی %1$s</string>
-    <string name="about_app">راهبان چیست؟</string>
-    <string name="about_app_text">راهبان چند پروتکل VPN را در یک برنامه جمع می‌کند و می‌گذارد شما تعیین کنید هر برنامه از کدام راه به اینترنت برسد: از VPN یا مستقیم.</string>
-    <string name="about_me">سازنده: سعود پرکوک</string>
-    <string name="about_me_text">برنامه‌نویس اندروید، جاوا و PHP، اهل بندرخمیر در استان هرمزگان.</string>
-    <string name="about_hermit">هرمیت وب</string>
-    <string name="about_hermit_text">خدمات هاست، دامنه، سرور اختصاصی و سرور مدیریت‌شده، و طراحی وب‌سایت.</string>
-    <string name="link_site">وب‌سایت شخصی</string>
-    <string name="link_telegram">تلگرام</string>
-    <string name="link_instagram">اینستاگرام</string>
-    <string name="link_github">گیت‌هاب</string>
-    <string name="link_hermit">وب‌سایت هرمیت وب</string>
+    <string name="about_app">پشه چیست؟</string>
+    <string name="about_app_text">پشه چند پروتکل VPN را در یک برنامه جمع می‌کند و می‌گذارد شما تعیین کنید هر برنامه از کدام راه به اینترنت برسد: از VPN یا مستقیم.</string>
+    <string name="about_maker">ما کی هستیم؟</string>
+    <string name="about_maker_text">پشه کوچک است، ولی هیچ توری مدت زیادی جلویش را نگرفته. فکر پشت این برنامه هم همین است: یک راه که بسته شد، بی‌سروصدا راه دیگری پیدا می‌کند.\n\nوزوزش کم است، تبلیغ ندارد و فقط درهای بسته را نیش می‌زند.\n\nپشه‌ی برنامه‌نویس، sp</string>
     <string name="licenses">مجوزهای متن‌باز</string>
     <string name="language">زبان</string>
     <string name="theme">ظاهر برنامه</string>
@@ -174,12 +167,12 @@
     <string name="theme_light">روشن</string>
     <string name="theme_dark">تیره</string>
     <string name="list_comma">"، "</string>
-    <string name="hermit_title">کانفیگ hermit</string>
-    <string name="hermit_make">ساخت کانفیگ hermit</string>
+    <string name="hermit_title">کانفیگ پشه</string>
+    <string name="hermit_make">ساخت کانفیگ پشه</string>
     <string name="hermit_make_hint">قفل‌شده و با تنظیمات شما، برای مشتری</string>
     <string name="hermit_make_intro">مشخص کنید مشتری چه چیزی دریافت کند. او می‌تواند وصل شود، ولی نمی‌تواند سرور را ببیند، تغییر دهد یا خروجی بگیرد.</string>
     <string name="hermit_choose">کدام سرور؟</string>
-    <string name="hermit_no_servers">اول سرور خودتان را به لیست اضافه کنید، بعد از آن کانفیگ hermit بسازید.</string>
+    <string name="hermit_no_servers">اول سرور خودتان را به لیست اضافه کنید، بعد از آن کانفیگ پشه بسازید.</string>
     <string name="hermit_name">نامی که مشتری می‌بیند</string>
     <string name="hermit_own_login">مشتری نام کاربری خودش را دارد</string>
     <string name="hermit_own_login_hint">روشن: مشتری نام کاربری و رمز خودش را وارد می‌کند. خاموش: نام کاربری و رمز شما داخل فایل می‌رود.</string>
@@ -232,15 +225,15 @@
     <string name="hermit_no_apps">این کانفیگ فقط برای این برنامه‌ها کار می‌کند و هیچ‌کدام نصب نیست:\n\n%1$s</string>
     <string name="hermit_failed">اتصال برقرار نشد. اینترنت خود را بررسی کنید؛ اگر درست نشد، به کسی که این کانفیگ را به شما داده خبر دهید.</string>
     <string name="hermit_auth">سرور این کانفیگ را نپذیرفت. به کسی که آن را به شما داده خبر دهید.</string>
-    <string name="hermit_log">گزارش کانفیگ hermit نشان داده نمی‌شود، چون مشخصات سرور را لو می‌دهد.</string>
+    <string name="hermit_log">گزارش کانفیگ پشه نشان داده نمی‌شود، چون مشخصات سرور را لو می‌دهد.</string>
     <string name="hermit_password_needed">این فایل رمز دارد. رمزی را که از فروشنده گرفته‌اید وارد کنید.</string>
     <string name="hermit_password_wrong">رمز اشتباه است یا فایل آسیب دیده است.</string>
     <string name="hermit_other_phone">این فایل برای گوشی دیگری ساخته شده است. کد این گوشی را برای فروشنده بفرستید تا فایل مخصوص خودتان را بگیرید.</string>
     <string name="hermit_newer">این فایل به نسخه‌ی جدیدتر برنامه نیاز دارد.</string>
     <string name="hermit_damaged">این فایل آسیب دیده یا دست‌کاری شده است. دوباره از فروشنده بگیرید.</string>
-    <string name="hermit_not">این یک کانفیگ hermit نیست.</string>
+    <string name="hermit_not">این یک کانفیگ پشه نیست.</string>
     <string name="add_hermit_hint">فایل یا متنی که از فروشنده گرفته‌اید</string>
-    <string name="add_hermit">انتخاب فایل hermit</string>
+    <string name="add_hermit">انتخاب فایل پشه</string>
     <string name="phone_code">کد این گوشی</string>
     <string name="phone_code_hint">برای کانفیگی که فقط این گوشی بازش می‌کند</string>
     <string name="phone_code_message">این کد را برای فروشنده بفرستید. محرمانه نیست. اگر برنامه را حذف و نصب کنید عوض می‌شود.\n\n%1$s</string>
@@ -273,7 +266,7 @@
     <string name="free_other">جای دیگری هستم</string>
     <string name="free_where">کجا هستید؟</string>
     <string name="free_agree">متوجه شدم</string>
-    <string name="free_warning">صاحب این سرورها ناشناس است. هر کس سروری را می‌گرداند می‌تواند ببیند به کدام سایت‌ها و سرویس‌ها وصل می‌شوید. برای بانک و حساب‌های مهم از آن‌ها استفاده نکنید.\n\nسرویس VPN Gate، پروژه‌ی دانشگاه تسوکوبای ژاپن، سابقه‌ی اتصال‌ها را سه ماه یا بیشتر نگه می‌دارد.\n\nاین سرورها زود از کار می‌افتند و ممکن است کند باشند. برنامه برای پیدا کردن سرورهای سالم، لیست‌های عمومی را می‌گیرد و تا ۹۰ سرور را آزمایش می‌کند؛ این کار کمی حجم مصرف می‌کند.</string>
+    <string name="free_warning">صاحب این سرورها ناشناس است. هر کس سروری را می‌گرداند می‌تواند ببیند به کدام سایت‌ها و سرویس‌ها وصل می‌شوید. برای بانک و حساب‌های مهم از آن‌ها استفاده نکنید.\n\nسرویس VPN Gate، پروژه‌ی دانشگاه تسوکوبای ژاپن، سابقه‌ی اتصال‌ها را سه ماه یا بیشتر نگه می‌دارد.\n\nاین سرورها زود از کار می‌افتند و ممکن است کند باشند. برنامه برای پیدا کردن سرورهای سالم، لیست‌های عمومی را می‌گیرد و تا ۱۳۰ سرور را آزمایش می‌کند؛ این کار کمی حجم مصرف می‌کند.</string>
     <string name="free_search">جستجوی دوباره‌ی سرورهای سالم</string>
     <string name="free_lists">در حال گرفتن لیست‌ها…</string>
     <string name="free_testing">آزمایش‌شده: %1$d، سالم: %2$d</string>
@@ -289,4 +282,5 @@
     <string name="region_other">جاهای دیگر</string>
     <string name="free_off_message">خاموش شود و سرورهای رایگان همه‌ی کشورها حذف شوند؟ آن‌هایی که در سرورهای خودتان نگه داشته‌اید می‌مانند.</string>
     <string name="free_off_yes">خاموش کن</string>
+    <string name="hermit_short">پشه</string>
 </resources>

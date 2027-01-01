@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Rahban</string>
+    <string name="app_name">Pashe</string>
     <string name="state_idle">Ready to connect</string>
     <string name="state_connecting">Connecting…</string>
     <string name="state_connected">Connected</string>
@@ -154,43 +154,32 @@
     <string name="log_empty">Nothing logged yet</string>
     <string name="log_copied">Log copied</string>
     <string name="about">About us</string>
-    <string name="about_hint">Developer, Hermit Web and licences</string>
+    <string name="about_hint">The app and open-source licences</string>
     <string name="version">Version %1$s</string>
-    <string name="about_app">What is Rahban?</string>
-    <string name="about_app_text">Rahban brings several VPN protocols together in one app and lets you decide how each app reaches the internet: through the VPN or directly.</string>
-    <string name="about_me">Developer: Saud Parkook</string>
-    <string name="about_me_text">Android, Java and PHP developer from Bandar Khamir in Hormozgan Province, Iran.</string>
-    <string name="about_hermit">Hermit Web</string>
-    <string name="about_hermit_text">Hosting, domains, dedicated and managed servers, and web design.</string>
-    <string name="link_site">Personal website</string>
-    <string name="link_telegram">Telegram</string>
-    <string name="link_instagram">Instagram</string>
-    <string name="link_github">GitHub</string>
-    <string name="link_hermit">Hermit Web website</string>
+    <string name="about_app">What is Pashe?</string>
+    <string name="about_app_text">Pashe brings several VPN protocols together in one app and lets you decide how each app reaches the internet: through the VPN or directly.</string>
+    <string name="about_maker">Who are we?</string>
+    <string name="about_maker_text">A mosquito is small, yet no net has ever stopped it for long. That is the idea behind this app: when one way is closed, it quietly finds another.\n\nLittle buzz, no ads, and it only bites closed doors.\n\nsp, the programming mosquito</string>
     <string name="licenses">Open-source licences</string>
     <string name="language">Language</string>
     <string name="theme">Appearance</string>
     <string name="theme_system">Same as the phone</string>
     <string name="theme_light">Light</string>
     <string name="theme_dark">Dark</string>
-    <string name="author" translatable="false">saudparkook</string>
-    <string name="link_site_url" translatable="false">https://saudparkook.ir</string>
-    <string name="link_telegram_url" translatable="false">https://t.me/saudparkook</string>
-    <string name="link_instagram_url" translatable="false">https://www.instagram.com/saudparkook</string>
-    <string name="link_github_url" translatable="false">https://github.com/saudparkook</string>
-    <string name="link_hermit_url" translatable="false">https://hermitweb.ir</string>
     <string name="licenses_text" translatable="false">OpenVPN 3 Core — MPL-2.0\nOpenSSL — Apache-2.0\nAsio — Boost Software License 1.0\nXray-core — MPL-2.0\nAndroidLibXrayLite — LGPL-3.0\nwireguard-go — MIT\nwireguard-android — Apache-2.0\nZXing, ZXing Android Embedded — Apache-2.0\nLZ4, xxHash — BSD 2-Clause\nJsonCpp — MIT\nAndroidX, Material Components — Apache-2.0</string>
+    <!-- The language is not known yet, so it is in two. -->
+    <string name="language_ask" translatable="false">زبان برنامه را انتخاب کنید\nChoose your language</string>
     <string name="language_en" translatable="false">English</string>
     <string name="language_fa" translatable="false">فارسی</string>
     <string name="language_de" translatable="false">Deutsch</string>
     <string name="language_ar" translatable="false">العربية</string>
     <string name="list_comma">", "</string>
-    <string name="hermit_title">Hermit configuration</string>
-    <string name="hermit_make">Make a hermit configuration</string>
+    <string name="hermit_title">Pashe configuration</string>
+    <string name="hermit_make">Make a Pashe configuration</string>
     <string name="hermit_make_hint">Locked and with your settings, for a customer</string>
     <string name="hermit_make_intro">Decide what your customer gets. They can connect, but cannot see, change or export the server.</string>
     <string name="hermit_choose">Which server?</string>
-    <string name="hermit_no_servers">First add your own server to the list, then make a hermit configuration from it.</string>
+    <string name="hermit_no_servers">First add your own server to the list, then make a Pashe configuration from it.</string>
     <string name="hermit_name">Name the customer sees</string>
     <string name="hermit_own_login">The customer has their own login</string>
     <string name="hermit_own_login_hint">On: the customer types a username and password. Off: yours are put into the file.</string>
@@ -243,15 +232,15 @@
     <string name="hermit_no_apps">This configuration only works for these apps, and none of them is installed:\n\n%1$s</string>
     <string name="hermit_failed">Could not connect. Check your internet; if it stays like this, tell the person who gave you this configuration.</string>
     <string name="hermit_auth">The server refused this configuration. Tell the person who gave it to you.</string>
-    <string name="hermit_log">The log of a hermit configuration is not shown, because it would reveal the server.</string>
+    <string name="hermit_log">The log of a Pashe configuration is not shown, because it would reveal the server.</string>
     <string name="hermit_password_needed">This file is locked. Enter the password you got from the provider.</string>
     <string name="hermit_password_wrong">The password is wrong, or the file is damaged.</string>
     <string name="hermit_other_phone">This file was made for another phone. Send the code of this phone to the provider to get your own file.</string>
     <string name="hermit_newer">This file needs a newer version of the app.</string>
     <string name="hermit_damaged">This file is damaged or was changed. Get it again from the provider.</string>
-    <string name="hermit_not">This is not a hermit configuration.</string>
+    <string name="hermit_not">This is not a Pashe configuration.</string>
     <string name="add_hermit_hint">File or text from your provider</string>
-    <string name="add_hermit">Choose a hermit file</string>
+    <string name="add_hermit">Choose a Pashe file</string>
     <string name="phone_code">Code of this phone</string>
     <string name="phone_code_hint">For a configuration that only this phone can open</string>
     <string name="phone_code_message">Send this code to your provider. It is not secret. It changes if you uninstall the app.\n\n%1$s</string>
@@ -284,7 +273,7 @@
     <string name="free_other">Elsewhere</string>
     <string name="free_where">Where are you?</string>
     <string name="free_agree">I understand</string>
-    <string name="free_warning">These servers belong to strangers. Whoever runs one can see which websites and services you connect to. Do not use them for banking or important accounts.\n\nVPN Gate, a project of the University of Tsukuba in Japan, keeps records of connections for three months or longer.\n\nThe servers come and go and may be slow. To find those that work, the app loads public lists and tests up to 90 servers, which uses some data.</string>
+    <string name="free_warning">These servers belong to strangers. Whoever runs one can see which websites and services you connect to. Do not use them for banking or important accounts.\n\nVPN Gate, a project of the University of Tsukuba in Japan, keeps records of connections for three months or longer.\n\nThe servers come and go and may be slow. To find those that work, the app loads public lists and tests up to 130 servers, which uses some data.</string>
     <string name="free_search">Search for working servers again</string>
     <string name="free_lists">Loading the lists…</string>
     <string name="free_testing">Tested: %1$d, working: %2$d</string>
@@ -300,4 +289,5 @@
     <string name="region_other">elsewhere</string>
     <string name="free_off_message">Turn this off and delete the free servers of all countries? Those you kept in your own servers stay.</string>
     <string name="free_off_yes">Turn off</string>
+    <string name="hermit_short">Pashe</string>
 </resources>

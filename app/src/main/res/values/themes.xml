@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.MyVpnOpen" parent="Theme.Material3.DayNight.NoActionBar">
+    <style name="Theme.Pashe" parent="Theme.Material3.DayNight.NoActionBar">
         <item name="colorPrimary">@color/md_primary</item>
         <item name="colorOnPrimary">@color/md_on_primary</item>
         <item name="colorPrimaryContainer">@color/md_primary_container</item>
@@ -33,7 +33,7 @@
     </style>
 
     <!-- The welcome screen is dark in both themes. -->
-    <style name="Theme.MyVpnOpen.Splash">
+    <style name="Theme.Pashe.Splash">
         <item name="android:windowBackground">@drawable/ic_launcher_background</item>
         <item name="android:windowLightStatusBar">false</item>
     </style>

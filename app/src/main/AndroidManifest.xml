@@ -19,7 +19,7 @@
     </queries>
 
     <application
-        android:name=".RahbanApp"
+        android:name=".PasheApp"
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
@@ -28,11 +28,11 @@
         android:localeConfig="@xml/locales_config"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
-        android:theme="@style/Theme.MyVpnOpen">
+        android:theme="@style/Theme.Pashe">
         <activity
             android:name=".SplashScreen"
             android:exported="true"
-            android:theme="@style/Theme.MyVpnOpen.Splash">
+            android:theme="@style/Theme.Pashe.Splash">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
 
@@ -76,7 +76,7 @@
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
 
-        <!-- Opens hermit files and links from messengers; nothing is added before the user agrees. -->
+        <!-- Opens locked files and links from messengers; nothing is added before the user agrees. -->
         <activity
             android:name=".ui.HermitActivity"
             android:exported="true"
@@ -85,6 +85,8 @@
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="pashe" />
+                <!-- Until version 2.6. -->
                 <data android:scheme="hermit" />
             </intent-filter>
             <!-- Most messengers do not tell the name of a file, only that its type is unknown. -->

@@ -22,7 +22,7 @@ if (!hermitFile.exists()) {
 }
 
 android {
-    namespace = "com.tools.myvpnopen"
+    namespace = "com.pashe.vpn"
     compileSdk {
         version = release(36) {
             minorApiLevel = 1
@@ -33,11 +33,11 @@ android {
     localProperties.getProperty("myvpn.ndk.path")?.let { ndkPath = it }
 
     defaultConfig {
-        applicationId = "com.tools.myvpnopen"
+        applicationId = "com.pashe.vpn"
         minSdk = 24
         targetSdk = 36
-        versionCode = 9
-        versionName = "2.6.1"
+        versionCode = 10
+        versionName = "3.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 

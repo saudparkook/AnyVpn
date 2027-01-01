@@ -22,6 +22,6 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "MyVpnOpen"
+rootProject.name = "Pashe"
 include(":app")
  

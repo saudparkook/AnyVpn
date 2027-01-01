@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Rahban</string>
+    <string name="app_name">Pashe</string>
     <string name="state_idle">جاهز للاتصال</string>
     <string name="state_connecting">جارٍ الاتصال…</string>
     <string name="state_connected">متصل</string>
@@ -154,19 +154,12 @@
     <string name="log_empty">لا يوجد سجل بعد</string>
     <string name="log_copied">تم نسخ السجل</string>
     <string name="about">من نحن</string>
-    <string name="about_hint">المطور وHermit Web والتراخيص</string>
+    <string name="about_hint">عن التطبيق والتراخيص</string>
     <string name="version">الإصدار %1$s</string>
-    <string name="about_app">ما هو Rahban؟</string>
-    <string name="about_app_text">يجمع Rahban عدة بروتوكولات VPN في تطبيق واحد، ويتيح لك تحديد طريق كل تطبيق إلى الإنترنت: عبر VPN أو مباشرة.</string>
-    <string name="about_me">المطور: Saud Parkook</string>
-    <string name="about_me_text">مطور أندرويد وجافا وPHP من بندر خمير في محافظة هرمزغان بإيران.</string>
-    <string name="about_hermit">Hermit Web</string>
-    <string name="about_hermit_text">استضافة ونطاقات وخوادم مخصصة ومُدارة وتصميم مواقع.</string>
-    <string name="link_site">الموقع الشخصي</string>
-    <string name="link_telegram">تيليغرام</string>
-    <string name="link_instagram">إنستغرام</string>
-    <string name="link_github">GitHub</string>
-    <string name="link_hermit">موقع Hermit Web</string>
+    <string name="about_app">ما هو Pashe؟</string>
+    <string name="about_app_text">يجمع Pashe عدة بروتوكولات VPN في تطبيق واحد، ويتيح لك تحديد طريق كل تطبيق إلى الإنترنت: عبر VPN أو مباشرة.</string>
+    <string name="about_maker">من نحن؟</string>
+    <string name="about_maker_text">البعوضة صغيرة، ومع ذلك لا توقفها شبكة طويلًا. هذه هي فكرة التطبيق: إذا أُغلق طريق وجدت بهدوء طريقًا آخر.\n\nطنين قليل، بلا إعلانات، ولا تلسع إلا الأبواب المغلقة.\n\nالبعوضة المبرمجة، sp</string>
     <string name="licenses">تراخيص المصادر المفتوحة</string>
     <string name="language">اللغة</string>
     <string name="theme">المظهر</string>
@@ -174,12 +167,12 @@
     <string name="theme_light">فاتح</string>
     <string name="theme_dark">داكن</string>
     <string name="list_comma">"، "</string>
-    <string name="hermit_title">إعداد hermit</string>
-    <string name="hermit_make">إنشاء إعداد hermit</string>
+    <string name="hermit_title">إعداد Pashe</string>
+    <string name="hermit_make">إنشاء إعداد Pashe</string>
     <string name="hermit_make_hint">مقفل وبإعداداتك، لعميل</string>
     <string name="hermit_make_intro">حدد ما يحصل عليه العميل. يمكنه الاتصال، لكن لا يمكنه رؤية الخادم أو تغييره أو تصديره.</string>
     <string name="hermit_choose">أي خادم؟</string>
-    <string name="hermit_no_servers">أضف خادمك إلى القائمة أولًا، ثم أنشئ منه إعداد hermit.</string>
+    <string name="hermit_no_servers">أضف خادمك إلى القائمة أولًا، ثم أنشئ منه إعداد Pashe.</string>
     <string name="hermit_name">الاسم الذي يراه العميل</string>
     <string name="hermit_own_login">للعميل بيانات دخول خاصة به</string>
     <string name="hermit_own_login_hint">مفعّل: يُدخل العميل اسم المستخدم وكلمة المرور. معطّل: توضع بياناتك داخل الملف.</string>
@@ -232,15 +225,15 @@
     <string name="hermit_no_apps">يعمل هذا الإعداد لهذه التطبيقات فقط، ولا يوجد أي منها مثبتًا:\n\n%1$s</string>
     <string name="hermit_failed">تعذر الاتصال. تحقق من الإنترنت؛ وإذا استمرت المشكلة فأخبر من أعطاك هذا الإعداد.</string>
     <string name="hermit_auth">رفض الخادم هذا الإعداد. أخبر من أعطاك إياه.</string>
-    <string name="hermit_log">لا يُعرض سجل إعداد hermit لأنه يكشف الخادم.</string>
+    <string name="hermit_log">لا يُعرض سجل إعداد Pashe لأنه يكشف الخادم.</string>
     <string name="hermit_password_needed">هذا الملف مقفل. أدخل كلمة المرور التي حصلت عليها من المزود.</string>
     <string name="hermit_password_wrong">كلمة المرور خاطئة أو الملف تالف.</string>
     <string name="hermit_other_phone">أُنشئ هذا الملف لهاتف آخر. أرسل رمز هذا الهاتف إلى المزود للحصول على ملفك.</string>
     <string name="hermit_newer">يحتاج هذا الملف إلى إصدار أحدث من التطبيق.</string>
     <string name="hermit_damaged">هذا الملف تالف أو تم تغييره. احصل عليه من المزود مرة أخرى.</string>
-    <string name="hermit_not">هذا ليس إعداد hermit.</string>
+    <string name="hermit_not">هذا ليس إعداد Pashe.</string>
     <string name="add_hermit_hint">ملف أو نص من المزود</string>
-    <string name="add_hermit">اختيار ملف hermit</string>
+    <string name="add_hermit">اختيار ملف Pashe</string>
     <string name="phone_code">رمز هذا الهاتف</string>
     <string name="phone_code_hint">لإعداد لا يفتحه إلا هذا الهاتف</string>
     <string name="phone_code_message">أرسل هذا الرمز إلى المزود. إنه ليس سريًا. يتغير إذا ألغيت تثبيت التطبيق.\n\n%1$s</string>
@@ -273,7 +266,7 @@
     <string name="free_other">في مكان آخر</string>
     <string name="free_where">أين أنت؟</string>
     <string name="free_agree">فهمت</string>
-    <string name="free_warning">هذه الخوادم يملكها مجهولون. يمكن لمن يدير أحدها أن يرى المواقع والخدمات التي تتصل بها. لا تستخدمها للبنوك أو الحسابات المهمة.\n\nيحتفظ VPN Gate، وهو مشروع لجامعة تسوكوبا في اليابان، بسجلات الاتصال ثلاثة أشهر أو أكثر.\n\nتتوقف هذه الخوادم سريعًا وقد تكون بطيئة. للعثور على ما يعمل منها، يحمّل التطبيق قوائم عامة ويختبر حتى 90 خادمًا، وهذا يستهلك بعض البيانات.</string>
+    <string name="free_warning">هذه الخوادم يملكها مجهولون. يمكن لمن يدير أحدها أن يرى المواقع والخدمات التي تتصل بها. لا تستخدمها للبنوك أو الحسابات المهمة.\n\nيحتفظ VPN Gate، وهو مشروع لجامعة تسوكوبا في اليابان، بسجلات الاتصال ثلاثة أشهر أو أكثر.\n\nتتوقف هذه الخوادم سريعًا وقد تكون بطيئة. للعثور على ما يعمل منها، يحمّل التطبيق قوائم عامة ويختبر حتى 130 خادمًا، وهذا يستهلك بعض البيانات.</string>
     <string name="free_search">البحث مجددًا عن خوادم تعمل</string>
     <string name="free_lists">جارٍ تحميل القوائم…</string>
     <string name="free_testing">تم اختبار: %1$d، يعمل: %2$d</string>
@@ -289,4 +282,5 @@
     <string name="region_other">أماكن أخرى</string>
     <string name="free_off_message">إيقافها وحذف الخوادم المجانية لكل البلدان؟ يبقى ما احتفظت به في خوادمك.</string>
     <string name="free_off_yes">إيقاف</string>
+    <string name="hermit_short">Pashe</string>
 </resources>

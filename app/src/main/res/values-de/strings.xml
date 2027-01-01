@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Rahban</string>
+    <string name="app_name">Pashe</string>
     <string name="state_idle">Bereit zum Verbinden</string>
     <string name="state_connecting">Verbindung wird aufgebaut…</string>
     <string name="state_connected">Verbunden</string>
@@ -154,19 +154,12 @@
     <string name="log_empty">Noch keine Einträge</string>
     <string name="log_copied">Protokoll kopiert</string>
     <string name="about">Über uns</string>
-    <string name="about_hint">Entwickler, Hermit Web und Lizenzen</string>
+    <string name="about_hint">Die App und Open-Source-Lizenzen</string>
     <string name="version">Version %1$s</string>
-    <string name="about_app">Was ist Rahban?</string>
-    <string name="about_app_text">Rahban vereint mehrere VPN-Protokolle in einer App und lässt Sie entscheiden, wie jede App ins Internet gelangt: über das VPN oder direkt.</string>
-    <string name="about_me">Entwickler: Saud Parkook</string>
-    <string name="about_me_text">Android-, Java- und PHP-Entwickler aus Bandar Khamir in der Provinz Hormozgan, Iran.</string>
-    <string name="about_hermit">Hermit Web</string>
-    <string name="about_hermit_text">Hosting, Domains, dedizierte und verwaltete Server sowie Webdesign.</string>
-    <string name="link_site">Persönliche Website</string>
-    <string name="link_telegram">Telegram</string>
-    <string name="link_instagram">Instagram</string>
-    <string name="link_github">GitHub</string>
-    <string name="link_hermit">Website von Hermit Web</string>
+    <string name="about_app">Was ist Pashe?</string>
+    <string name="about_app_text">Pashe vereint mehrere VPN-Protokolle in einer App und lässt Sie entscheiden, wie jede App ins Internet gelangt: über das VPN oder direkt.</string>
+    <string name="about_maker">Wer sind wir?</string>
+    <string name="about_maker_text">Eine Mücke ist klein, und doch hält kein Netz sie lange auf. Das ist die Idee hinter dieser App: Ist ein Weg versperrt, findet sie leise einen anderen.\n\nWenig Gesumme, keine Werbung, und gestochen werden nur verschlossene Türen.\n\nsp, die programmierende Mücke</string>
     <string name="licenses">Open-Source-Lizenzen</string>
     <string name="language">Sprache</string>
     <string name="theme">Darstellung</string>
@@ -174,12 +167,12 @@
     <string name="theme_light">Hell</string>
     <string name="theme_dark">Dunkel</string>
     <string name="list_comma">", "</string>
-    <string name="hermit_title">Hermit-Konfiguration</string>
-    <string name="hermit_make">Hermit-Konfiguration erstellen</string>
+    <string name="hermit_title">Pashe-Konfiguration</string>
+    <string name="hermit_make">Pashe-Konfiguration erstellen</string>
     <string name="hermit_make_hint">Gesperrt und mit Ihren Einstellungen, für Kunden</string>
     <string name="hermit_make_intro">Legen Sie fest, was Ihr Kunde erhält. Er kann sich verbinden, den Server aber weder sehen noch ändern oder exportieren.</string>
     <string name="hermit_choose">Welcher Server?</string>
-    <string name="hermit_no_servers">Fügen Sie zuerst Ihren eigenen Server zur Liste hinzu und erstellen Sie daraus eine Hermit-Konfiguration.</string>
+    <string name="hermit_no_servers">Fügen Sie zuerst Ihren eigenen Server zur Liste hinzu und erstellen Sie daraus eine Pashe-Konfiguration.</string>
     <string name="hermit_name">Name für den Kunden</string>
     <string name="hermit_own_login">Kunde hat eigene Zugangsdaten</string>
     <string name="hermit_own_login_hint">Ein: Der Kunde gibt Benutzername und Passwort ein. Aus: Ihre Daten kommen in die Datei.</string>
@@ -232,15 +225,15 @@
     <string name="hermit_no_apps">Diese Konfiguration funktioniert nur für diese Apps, und keine davon ist installiert:\n\n%1$s</string>
     <string name="hermit_failed">Verbindung nicht möglich. Prüfen Sie Ihr Internet; besteht das Problem weiter, wenden Sie sich an den Anbieter dieser Konfiguration.</string>
     <string name="hermit_auth">Der Server hat diese Konfiguration abgelehnt. Wenden Sie sich an den Anbieter.</string>
-    <string name="hermit_log">Das Protokoll einer Hermit-Konfiguration wird nicht angezeigt, da es den Server verraten würde.</string>
+    <string name="hermit_log">Das Protokoll einer Pashe-Konfiguration wird nicht angezeigt, da es den Server verraten würde.</string>
     <string name="hermit_password_needed">Diese Datei ist gesperrt. Geben Sie das Passwort des Anbieters ein.</string>
     <string name="hermit_password_wrong">Das Passwort ist falsch oder die Datei ist beschädigt.</string>
     <string name="hermit_other_phone">Diese Datei wurde für ein anderes Gerät erstellt. Senden Sie dem Anbieter den Code dieses Geräts, um eine eigene Datei zu erhalten.</string>
     <string name="hermit_newer">Diese Datei benötigt eine neuere Version der App.</string>
     <string name="hermit_damaged">Diese Datei ist beschädigt oder wurde verändert. Lassen Sie sie sich erneut senden.</string>
-    <string name="hermit_not">Das ist keine Hermit-Konfiguration.</string>
+    <string name="hermit_not">Das ist keine Pashe-Konfiguration.</string>
     <string name="add_hermit_hint">Datei oder Text Ihres Anbieters</string>
-    <string name="add_hermit">Hermit-Datei auswählen</string>
+    <string name="add_hermit">Pashe-Datei auswählen</string>
     <string name="phone_code">Code dieses Geräts</string>
     <string name="phone_code_hint">Für eine Konfiguration nur für dieses Gerät</string>
     <string name="phone_code_message">Senden Sie diesen Code Ihrem Anbieter. Er ist nicht geheim. Er ändert sich, wenn Sie die App deinstallieren.\n\n%1$s</string>
@@ -273,7 +266,7 @@
     <string name="free_other">Anderswo</string>
     <string name="free_where">Wo sind Sie?</string>
     <string name="free_agree">Verstanden</string>
-    <string name="free_warning">Diese Server gehören Unbekannten. Wer einen betreibt, kann sehen, mit welchen Websites und Diensten Sie sich verbinden. Nutzen Sie sie nicht für Bankgeschäfte oder wichtige Konten.\n\nVPN Gate, ein Projekt der Universität Tsukuba in Japan, speichert Verbindungsdaten drei Monate oder länger.\n\nDie Server verschwinden oft schnell und können langsam sein. Um funktionierende zu finden, lädt die App öffentliche Listen und testet bis zu 90 Server; das verbraucht etwas Datenvolumen.</string>
+    <string name="free_warning">Diese Server gehören Unbekannten. Wer einen betreibt, kann sehen, mit welchen Websites und Diensten Sie sich verbinden. Nutzen Sie sie nicht für Bankgeschäfte oder wichtige Konten.\n\nVPN Gate, ein Projekt der Universität Tsukuba in Japan, speichert Verbindungsdaten drei Monate oder länger.\n\nDie Server verschwinden oft schnell und können langsam sein. Um funktionierende zu finden, lädt die App öffentliche Listen und testet bis zu 130 Server; das verbraucht etwas Datenvolumen.</string>
     <string name="free_search">Erneut nach Servern suchen</string>
     <string name="free_lists">Listen werden geladen…</string>
     <string name="free_testing">Getestet: %1$d, funktionieren: %2$d</string>
@@ -289,4 +282,5 @@
     <string name="region_other">anderswo</string>
     <string name="free_off_message">Ausschalten und die Gratis-Server aller Länder löschen? Die in Ihre Server übernommenen bleiben.</string>
     <string name="free_off_yes">Ausschalten</string>
+    <string name="hermit_short">Pashe</string>
 </resources>
